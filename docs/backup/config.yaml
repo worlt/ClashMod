@@ -1,0 +1,4 @@
+# 虚构示例。ZIP 根目录中的 config.yaml 保存通用覆写设置。
+# 这里用 YAML 展示。CMOD 导出时使用 YAML 也能读取的 JSON 格式。
+mode: rule
+allow-lan: false

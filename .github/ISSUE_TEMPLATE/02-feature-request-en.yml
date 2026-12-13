@@ -1,0 +1,23 @@
+name: "[English] Feature Request"
+description: "Suggest an improvement to ClashMod"
+title: "[Feature Request] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe what you would like to do in ClashMod. Use fictional examples and redact personal details from screenshots.
+  - type: textarea
+    id: "description"
+    attributes:
+      label: "Feature Description"
+      description: |
+        What are you trying to do, and how would the change help?
+    validations:
+      required: true
+  - type: textarea
+    id: "additional"
+    attributes:
+      label: "Additional"
+      description: |
+        Add any other context or screenshots about the feature request here.

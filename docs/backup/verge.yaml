@@ -1,0 +1,4 @@
+# 虚构的 CVR 桌面设置片段。CMOD 在恢复预览中列出该文件并跳过。
+# 这些开关控制桌面端的系统代理与虚拟网卡。
+enable_system_proxy: false
+enable_tun_mode: false

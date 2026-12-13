@@ -1,0 +1,10 @@
+ClashMod 是基于 Clash Meta for Android 独立维护的 Android 客户端，使用 Mihomo 核心。请自行准备配置或订阅。
+
+<ul>
+<li>管理本地配置和远程订阅，按规则选择代理节点或直连。</li>
+<li>使用 Android VPN 服务，按应用设置访问控制。</li>
+<li>导出 ZIP 备份，或从 ClashMod 和 Clash Verge Rev 备份中恢复配置。</li>
+<li>恢复前预览新增和跳过的项目。内容相同的配置可批量或逐个选择保留哪个名称。</li>
+</ul>
+
+备份 ZIP 未加密，可能包含订阅链接和密钥。桌面偏好、独立 DNS 覆写和自定义 JavaScript 会跳过。

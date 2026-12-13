@@ -1,0 +1,36 @@
+name: "[English] Bug report"
+description: "Report a ClashMod bug or a backup compatibility issue"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Summarize the problem in the title. For proxy service issues, contact your provider.
+        Keep real backups, profiles, subscription URLs, QR codes, keys and raw logs private. Redact screenshots before sharing.
+  - type: textarea
+    id: description
+    attributes:
+      label: "Expected and actual results"
+      description: "For backups, include the transfer direction and the stage affected (file selection, preview, restore or use after restore)."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "Steps to reproduce"
+      placeholder: "For example, open Settings → Backup and restore, then select a ZIP exported by CVR."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "Include your device model, Android version, ClashMod version and build variant. Include the CVR version if relevant."
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Additional information (optional)"
+      description: "You can add a minimal fictional example, a sanitized error type or a redacted screenshot."

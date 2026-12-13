@@ -1,0 +1,10 @@
+ClashMod is an independently maintained Android client based on Clash Meta for Android and powered by Mihomo. Bring your own profiles or subscriptions.
+
+<ul>
+<li>Manage local profiles and subscriptions. Select nodes or route connections directly using rules.</li>
+<li>Use the Android VPN service and configure access by app.</li>
+<li>Export ZIP backups and restore profiles from ClashMod or Clash Verge Rev.</li>
+<li>Preview additions and skipped items. Choose names for matching profiles individually or in bulk.</li>
+</ul>
+
+Backup ZIP files are unencrypted and may contain subscription URLs and keys. Desktop preferences, separate DNS overrides and custom JavaScript are skipped.

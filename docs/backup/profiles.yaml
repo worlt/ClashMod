@@ -1,0 +1,8 @@
+# 虚构示例。配置索引放在 ZIP 根目录，current 对应下方某一项的 uid。
+# file 只写文件名，CMOD 会到 profiles/ 目录中查找它。
+current: demo
+items:
+  - uid: demo
+    type: local
+    name: 示例配置
+    file: demo.yaml

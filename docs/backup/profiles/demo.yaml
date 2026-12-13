@@ -1,0 +1,6 @@
+# 虚构示例。此文件是 profiles.yaml 中 demo 对应的主配置。
+# 示例只有直连规则，不包含订阅链接或节点凭据。
+proxies: []
+proxy-groups: []
+rules:
+  - MATCH,DIRECT
