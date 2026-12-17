@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ClashMod Android 客户端介绍与可操作网页原型。所有演示使用虚构数据，实际体验以 Android 实机为准。">
+  <meta name="description" content="ClashMod Android 客户端介绍、v1.0.1 正式版安装包下载和可操作网页 UI 原型。原型使用虚构数据，实际功能以 Android 实机为准。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#f4f5fb">
   <title>ClashMod · Android 客户端与交互演示</title>
@@ -14,14 +14,14 @@
   <a class="skip" href="#demo">跳到交互演示</a>
   <header class="site-header">
     <a class="brand" href="#"><img src="assets/cat.png" alt="" width="34" height="34">ClashMod</a>
-    <nav class="site-links" aria-label="网站导航"><a href="#demo">体验演示</a><a href="#screenshots">界面预览</a><a href="https://github.com/worlt/ClashMod" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <nav class="site-links" aria-label="网站导航"><a href="#demo">体验演示</a><a href="#features">功能介绍</a><a href="#download">下载安装</a><a href="#screenshots">界面预览</a></nav>
   </header>
   <main>
     <section class="stage" aria-label="ClashMod 交互演示">
       <div class="intro">
         <h1>在手机上，<br>管理你的连接。</h1>
-        <p class="lead">ClashMod 是基于 CMFA 与 Mihomo 的 Android 客户端。管理配置与订阅、选择代理节点，也能把 Clash Verge Rev 备份中的配置带到手机。</p>
-        <div class="actions"><a class="action primary" href="https://github.com/worlt/ClashMod/releases" target="_blank" rel="noopener noreferrer">下载 Android 版</a><a class="action" href="https://github.com/worlt/ClashMod/blob/main/docs/backup/README.md" target="_blank" rel="noopener noreferrer">查看迁移指南</a></div>
+        <p class="lead">ClashMod 是基于 Clash Meta for Android、使用 Mihomo 核心的 Android 客户端。管理本地配置和订阅、选择代理节点，也能把 Clash Verge Rev 备份中的配置带到手机。</p>
+        <div class="actions"><a class="action primary" href="#download">获取 Android 正式版</a><a class="action" href="https://github.com/worlt/ClashMod/blob/main/docs/backup/README.md" target="_blank" rel="noopener noreferrer">查看迁移指南</a></div>
         <div class="demo-controls">
           <h2>直接点按演示界面，或左右滑动切换页面</h2>
           <div class="scenes" role="group" aria-label="演示场景"><button data-command="sceneSet:2" aria-pressed="true">已连接</button><button data-command="sceneSet:1" aria-pressed="false">未连接</button><button data-command="sceneSet:0" aria-pressed="false">首次使用</button><button data-command="theme">切换深浅色</button></div>
@@ -39,14 +39,25 @@
         <div class="device-caption"><span>网页原型 · 虚构数据 · 非实机</span></div>
       </div>
     </section>
-    <section class="details" aria-label="功能介绍">
-      <div><h2>配置集中管理</h2><p>本地配置、远程订阅、规则与资源入口集中展示。可在演示中试用添加、编辑、切换和删除流程。</p></div>
-      <div><h2>节点与连接状态</h2><p>查看代理组、收藏与最近使用的节点。演示可切换首次使用、未连接和已连接状态。</p></div>
-      <div><h2>备份与外观</h2><p>体验备份恢复预览、深浅色外观、首页卡片设置，以及网络、日志与帮助入口。</p></div>
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="section-heading"><span>ANDROID 客户端</span><h2 id="features-title">日常连接管理，需要的功能都在这里</h2><p>ClashMod 是独立维护的 Android 应用。下面介绍的是实机功能，右侧手机框和界面图片则是用于预览交互的网页原型。</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01</span><h3>配置与订阅</h3><p>添加本地配置或远程订阅，编辑配置、切换当前配置并手动更新订阅。</p></article>
+        <article class="feature-card"><span class="feature-number">02</span><h3>节点与连接</h3><p>通过 Android VPN 服务连接，切换代理模式和节点，查看延迟并管理收藏与最近使用。</p></article>
+        <article class="feature-card"><span class="feature-number">03</span><h3>备份迁移</h3><p>备份与恢复配置，可导入 ClashMod 或 Clash Verge Rev 的兼容 ZIP，并在恢复前预览内容。</p></article>
+        <article class="feature-card"><span class="feature-number">04</span><h3>规则与分应用</h3><p>管理规则资源和 Geo 数据，并选择哪些 Android 应用通过 VPN 连接。</p></article>
+        <article class="feature-card"><span class="feature-number">05</span><h3>状态与日志</h3><p>查看连接、流量和网站测试状态，捕捉运行日志并查看、导出历史记录。</p></article>
+        <article class="feature-card"><span class="feature-number">06</span><h3>外观与帮助</h3><p>切换深浅色、调整首页卡片，并在应用内查看离线帮助、隐私说明和开源许可。</p></article>
+      </div>
+      <p class="service-note">ClashMod 是客户端，不提供代理节点、订阅或网络服务。使用前请准备可信的配置或订阅。</p>
+    </section>
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="download-copy"><span class="eyebrow">正式版 · 1.0.1</span><h2 id="download-title">下载 ClashMod for Android</h2><p>正式 APK 与 SHA-256 校验文件托管在 GitHub Releases。多数近年 Android 手机选择 arm64-v8a；不确定设备架构时可选通用包。</p><div class="download-actions"><a class="action primary" href="https://github.com/worlt/ClashMod/releases/download/v1.0.1/clashmod-1.0.1-meta-arm64-v8a-release.apk">下载 arm64-v8a 正式版</a><a class="action" href="https://github.com/worlt/ClashMod/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">全部版本与校验文件</a></div><a class="alpha-link" href="https://github.com/worlt/ClashMod/releases/tag/Prerelease-alpha" target="_blank" rel="noopener noreferrer">需要测试版？查看 Alpha 预发布包</a><p class="alpha-note">Alpha 是独立安装的预发布测试版，和正式版的数据分开保存。日常使用请选择上方正式版。</p></div>
+      <div class="download-facts"><h3>安装信息</h3><dl><div><dt>系统要求</dt><dd>Android 5.0 或更高版本</dd></div><div><dt>正式版包名</dt><dd><code>app.clashmod.android</code></dd></div><div><dt>设备架构</dt><dd>arm64-v8a、armeabi-v7a、x86、x86_64 或通用包</dd></div><div><dt>升级方式</dt><dd>正式版使用相同签名，可直接覆盖安装。安装前建议备份配置。</dd></div></dl></div>
     </section>
     <section class="gallery" id="screenshots" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">界面预览</h2>
-      <p>以下图片由网页原型生成，非手机实机截图。实际功能与显示以 Android 实机为准。</p>
+      <span class="eyebrow">网页 UI 演示</span><h2 id="gallery-title">先在浏览器里看看页面和交互</h2>
+      <p>可在上方手机框直接点按、切换首次使用/未连接/已连接状态，也能打开全屏演示。以下图片同样由 prototype 网页原型生成，均非 Android 实机截图，数据为虚构内容。实际功能与显示以 Android 实机为准。</p>
       <div class="gallery-grid">
         <figure><img src="assets/screenshots/home.webp" alt="网页原型的首页，展示虚构连接状态和流量" width="390" height="844" loading="lazy"><figcaption>首页 · 网页原型</figcaption></figure>
         <figure><img src="assets/screenshots/proxy.webp" alt="网页原型的代理页面，展示虚构代理组与节点" width="390" height="844" loading="lazy"><figcaption>代理 · 网页原型</figcaption></figure>
@@ -55,7 +66,7 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer"><span>ClashMod 独立维护，基于 CMFA 与 Mihomo。GPL-3.0。</span><span>项目不提供节点、订阅或代理服务。<a href="https://github.com/worlt/ClashMod/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">隐私说明</a></span></footer>
+  <footer class="site-footer"><span>ClashMod 独立维护，基于 CMFA 与 Mihomo。GPL-3.0。</span><span>项目不提供节点、订阅或代理服务。<a href="https://github.com/worlt/ClashMod/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">隐私说明</a> · <a href="https://github.com/worlt/ClashMod/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">v1.0.1 更新记录</a></span></footer>
   <noscript>请启用 JavaScript 体验交互原型。仍可查看本页介绍和原型配图。</noscript>
   <script src="site.js"></script>
 </body>
