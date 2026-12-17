@@ -1,0 +1,175 @@
+<resources>
+    <style name="CmodHeaderAction">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">?attr/colorControlNormal</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="CmodMode">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/cmod_mode</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="CmodGroup">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/cmod_card</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+    </style>
+    <style name="CmodSettingsGroup" parent="CmodGroup">
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
+    </style>
+    <style name="CmodSettingsHeading" parent="CmodRow">
+        <item name="android:textColor">?attr/cmodMuted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:layout_marginBottom">5dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="CmodRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+    <style name="CmodAction" parent="CmodRow">
+        <item name="cmodRowType">compact</item>
+    </style>
+    <style name="CmodBatchAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingHorizontal">2dp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="CmodBrand" parent="CmodRow">
+        <item name="cmodRowType">brand</item>
+    </style>
+    <style name="CmodSection">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:textColor">?attr/cmodMuted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="CmodAboutRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingVertical">6dp</item>
+    </style>
+    <style name="CmodAboutLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="CmodAboutValue" parent="CmodAboutLabel">
+        <item name="android:layout_weight">1.15</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:gravity">end</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/cmodMuted</item>
+    </style>
+    <style name="CmodNote" parent="CmodRow">
+        <item name="android:background">@drawable/cmod_field</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/cmodMuted</item>
+    </style>
+    <style name="CmodSiteLabel" parent="CmodRow">
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/cmodMuted</item>
+    </style>
+    <style name="CmodSiteError" parent="CmodRow">
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/cmodWarn</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+    </style>
+    <style name="CmodSiteInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/cmod_field</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColorHint">?attr/cmodMuted</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="CmodPrimary" parent="CmodRow">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/cmod_primary</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="CmodSummary" parent="CmodRow">
+        <item name="cmodRowType">summary</item>
+    </style>
+    <style name="CmodOption" parent="CmodRow">
+        <item name="cmodRowType">option</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+    <style name="CmodDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1px</item>
+        <item name="android:background">?attr/cmodLine</item>
+    </style>
+    <style name="CmodDialog" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <style name="CmodSpeed">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+    </style>
+    <style name="CmodMenuRow" parent="CmodRow">
+        <item name="cmodRowType">menu</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+</resources>

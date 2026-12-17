@@ -1,6 +1,8 @@
 package com.github.kr328.clash.design.adapter
 
 import android.content.Context
+import android.content.res.ColorStateList
+import com.github.kr328.clash.design.util.resolveThemedColor
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.github.kr328.clash.design.databinding.AdapterProfileProviderBinding
@@ -31,13 +33,16 @@ class ProfileProviderAdapter(
         val binding = holder.binding
 
         binding.provider = current
+        val isExternal = current is ProfileProvider.External
+        binding.external = isExternal
+        binding.details = android.view.View.OnClickListener { detail(current) }
+        binding.summary.visibility = android.view.View.VISIBLE
+        binding.symbol.imageTintList = if (current is ProfileProvider.External) null else
+            ColorStateList.valueOf(context.resolveThemedColor(com.google.android.material.R.attr.colorPrimary))
 
         binding.root.apply {
             setOnClickListener {
                 select(current)
-            }
-            setOnLongClickListener {
-                detail(current)
             }
         }
     }

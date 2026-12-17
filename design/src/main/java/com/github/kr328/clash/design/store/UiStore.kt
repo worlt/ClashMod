@@ -53,6 +53,17 @@ class UiStore(context: Context) {
         defaultValue = false,
     )
 
+    var showHomeSites by store.boolean("show_home_sites", true)
+    var homeSites by store.string("home_sites", "google,github,youtube,apple")
+    var autoTestSitesAfterNodeChange by store.boolean("auto_test_sites_after_node_change", false)
+    var homeOrder by store.string("home_order", "")
+    fun cards(): List<String> {
+        val defaults = if (trafficFirst) listOf("traffic", "summary", "web") else listOf("summary", "traffic", "web")
+        return homeOrder.split(',').takeIf { it.size == 3 && it.containsAll(defaults) } ?: defaults
+    }
+    private var trafficFirst by store.boolean("traffic_first", false)
+    var showHomeTraffic by store.boolean("show_home_traffic", true)
+
     var proxyExcludeNotSelectable by store.boolean(
         key = "proxy_exclude_not_selectable",
         defaultValue = false,

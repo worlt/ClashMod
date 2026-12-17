@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CmodAboutRow" android:minHeight="50dp">
+    <TextView android:id="@+id/condition" style="@style/CmodAboutLabel" android:textSize="15sp" />
+    <TextView android:id="@+id/policy" style="@style/CmodAboutValue" android:layout_width="wrap_content"
+        android:layout_weight="0" android:maxWidth="106dp" />
+</LinearLayout>

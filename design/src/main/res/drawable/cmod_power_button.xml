@@ -1,0 +1,15 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval"><solid android:color="#78FFFFFF" /></shape>
+    </item>
+    <item android:top="6dp" android:bottom="6dp" android:left="6dp" android:right="6dp">
+        <selector>
+            <item android:state_activated="true">
+                <shape android:shape="oval"><solid android:color="#6550D5" /></shape>
+            </item>
+            <item>
+                <shape android:shape="oval"><solid android:color="#666987" /></shape>
+            </item>
+        </selector>
+    </item>
+</layer-list>

@@ -2,11 +2,7 @@ package com.github.kr328.clash.design.preference
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.appcompat.widget.ListPopupWindow
-import com.github.kr328.clash.design.R
-import com.github.kr328.clash.design.adapter.PopupListAdapter
-import com.github.kr328.clash.design.util.getPixels
-import com.github.kr328.clash.design.util.measureWidth
+import com.github.kr328.clash.design.dialog.selectDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,7 +22,7 @@ fun <T> PreferenceScreen.selectableList(
     @DrawableRes icon: Int? = null,
     configure: SelectableListPreference<T>.() -> Unit = {},
 ): SelectableListPreference<T> {
-    val impl = object : SelectableListPreference<T>, ClickablePreference by clickable(title, icon) {
+    val impl = object : SelectableListPreference<T>, ClickablePreference by clickable(title, icon, choices = valuesText) {
         override var selected: Int = 0
             set(value) {
                 field = value
@@ -59,38 +55,13 @@ private fun <T> PreferenceScreen.popupSelectMenu(
     valuesText: List<CharSequence>,
     values: Array<T>,
 ) {
-    ListPopupWindow(context).apply {
-        val adapter = PopupListAdapter(
-            context,
-            valuesText,
-            impl.selected,
-        )
-
-        setAdapter(adapter)
-
-        anchorView = impl.view
-
-        width = adapter.measureWidth(context)
-            .coerceAtLeast(context.getPixels(R.dimen.dialog_menu_min_width))
-
-        isModal = true
-
-        horizontalOffset = context.getPixels(R.dimen.item_header_component_size) +
-                context.getPixels(R.dimen.item_header_margin) * 2
-
-        setOnItemClickListener { _, _, position, _ ->
-            dismiss()
-
-            launch(Dispatchers.Main) {
-                withContext(Dispatchers.IO) {
-                    value.set(values[position])
-                }
-
-                impl.selected = position
-                impl.listener?.onChanged()
-            }
+    context.selectDialog(impl.title, valuesText, impl.selected) { position ->
+        // A service change can lock the preference while the dialog is open.
+        if (!impl.enabled) return@selectDialog
+        launch(Dispatchers.Main) {
+            withContext(Dispatchers.IO) { value.set(values[position]) }
+            impl.selected = position
+            impl.listener?.onChanged()
         }
-
-        show()
-    }
+    }.show()
 }

@@ -64,12 +64,12 @@
     <dimen name="main_top_banner_height">90dp</dimen>
 
     <!--  Proxy Design -->
-    <dimen name="proxy_layout_padding">3dp</dimen>
+    <dimen name="proxy_layout_padding">5dp</dimen>
     <dimen name="proxy_content_padding">15dp</dimen>
     <dimen name="proxy_content_padding_grid3">12dp</dimen>
-    <dimen name="proxy_text_margin">10dp</dimen>
+    <dimen name="proxy_text_margin">16dp</dimen>
     <dimen name="proxy_text_margin_grid3">5dp</dimen>
-    <dimen name="proxy_text_size">12sp</dimen>
+    <dimen name="proxy_text_size">13sp</dimen>
     <dimen name="proxy_text_size_grid3">11sp</dimen>
     <dimen name="proxy_card_radius">5dp</dimen>
     <dimen name="proxy_card_offset">0dp</dimen>
@@ -84,4 +84,9 @@
     <!-- Logcat Design -->
     <dimen name="logcat_padding_vertical">12dp</dimen>
     <dimen name="logcat_padding_horizontal">12dp</dimen>
+    <dimen name="cmod_gutter">10dp</dimen>
+    <dimen name="cmod_grid_gutter">5dp</dimen>
+    <dimen name="cmod_summary_inset">11dp</dimen>
+    <dimen name="cmod_quota_inset">52dp</dimen>
+    <dimen name="cmod_settings_header">50dp</dimen>
 </resources>

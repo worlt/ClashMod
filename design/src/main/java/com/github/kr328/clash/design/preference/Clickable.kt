@@ -21,10 +21,28 @@ fun PreferenceScreen.clickable(
     @StringRes title: Int,
     @DrawableRes icon: Int? = null,
     @StringRes summary: Int? = null,
+    choices: Array<Int>? = null,
     configure: ClickablePreference.() -> Unit = {}
 ): ClickablePreference {
     val binding = PreferenceClickableBinding
         .inflate(context.layoutInflater, root, false)
+
+    val detail = if (choices == null) binding.summaryView else binding.choiceView.apply {
+        binding.summaryView.visibility = View.GONE
+        binding.nextView.visibility = View.GONE
+        binding.titleView.textSize = 14f
+        val dp = resources.displayMetrics.density
+        binding.root.minimumHeight = (60 * dp).toInt()
+        val longest = kotlin.math.ceil(choices.maxOf { paint.measureText(context.getString(it)) }).toInt()
+        // Relative padding and the end drawable are resolved when the label is laid out.
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val preferred = longest + compoundPaddingLeft + compoundPaddingRight
+            val target = preferred.coerceAtMost((binding.root.width * .54f).toInt())
+            if (target > 0 && layoutParams.width != target) {
+                post { layoutParams = layoutParams.apply { width = target } }
+            }
+        }
+    }
 
     val impl = object : ClickablePreference {
         override var icon: Drawable?
@@ -39,10 +57,10 @@ fun PreferenceScreen.clickable(
                 binding.titleView.text = value
             }
         override var summary: CharSequence?
-            get() = binding.summaryView.text
+            get() = detail.text
             set(value) {
-                binding.summaryView.text = value
-                binding.summaryView.visibility = if (value == null) View.GONE else View.VISIBLE
+                detail.text = value
+                detail.visibility = if (value == null) View.GONE else View.VISIBLE
             }
         override val view: View
             get() = binding.root
@@ -56,9 +74,7 @@ fun PreferenceScreen.clickable(
 
     impl.title = context.getText(title)
 
-    if (icon != null) {
-        impl.icon = context.getDrawableCompat(icon)
-    }
+    impl.icon = icon?.let { context.getDrawableCompat(it) }
 
     if (summary != null) {
         impl.summary = context.getText(summary)

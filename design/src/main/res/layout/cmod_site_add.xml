@@ -1,0 +1,3 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CmodPrimary" android:text="@string/cmod_site_add_button"
+    android:contentDescription="@string/cmod_site_add" />

@@ -1,0 +1,4 @@
+﻿<!-- Center the circle on the visible glyphs within the 15sp text line. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/cmod_radio"
+    android:insetTop="2dp" />

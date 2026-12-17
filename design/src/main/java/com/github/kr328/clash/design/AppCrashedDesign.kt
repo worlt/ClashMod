@@ -2,6 +2,7 @@ package com.github.kr328.clash.design
 
 import android.content.Context
 import android.view.View
+import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.databinding.DesignAppCrashedBinding
 import com.github.kr328.clash.design.util.applyFrom
 import com.github.kr328.clash.design.util.bindAppBarElevation
@@ -16,7 +17,7 @@ class AppCrashedDesign(context: Context) : Design<Unit>(context) {
         get() = binding.root
 
     fun setAppLogs(logs: String) {
-        binding.logsView.text = logs
+        binding.logsView.text = logs.ifBlank { context.getString(R.string.crash_log_unavailable) }
     }
 
     init {

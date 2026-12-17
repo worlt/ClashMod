@@ -9,32 +9,38 @@ import com.github.kr328.clash.design.R
 sealed class ProfileProvider {
     class File(private val context: Context) : ProfileProvider() {
         override val name: String
-            get() = context.getString(R.string.file)
+            get() = context.getString(R.string.cmod_import_file)
         override val summary: String
-            get() = context.getString(R.string.import_from_file)
+            get() = context.getString(R.string.cmod_add_file_note)
         override val icon: Drawable?
-            get() = context.getDrawableCompat(R.drawable.ic_baseline_attach_file)
+            get() = context.getDrawableCompat(R.drawable.cmod_file)
 
 
     }
 
     class Url(private val context: Context) : ProfileProvider() {
         override val name: String
-            get() = context.getString(R.string.url)
+            get() = context.getString(R.string.cmod_import_link)
         override val summary: String
-            get() = context.getString(R.string.import_from_url)
+            get() = context.getString(R.string.cmod_add_url_note)
         override val icon: Drawable?
-            get() = context.getDrawableCompat(R.drawable.ic_baseline_cloud_download)
+            get() = context.getDrawableCompat(R.drawable.cmod_link)
     }
 
     class QR(private val context: Context) : ProfileProvider() {
         override val name: String
-            get() = context.getString(R.string.qr)
+            get() = context.getString(R.string.cmod_qr)
         override val summary: String
-            get() = context.getString(R.string.import_from_qr)
+            get() = context.getString(R.string.cmod_add_qr_note)
         override val icon: Drawable?
-            get() = context.getDrawableCompat(R.drawable.baseline_qr_code_scanner)
+            get() = context.getDrawableCompat(R.drawable.cmod_scan)
     }
+    class Backup(private val context: Context) : ProfileProvider() {
+        override val name get() = context.getString(R.string.cmod_restore)
+        override val summary get() = context.getString(R.string.cmod_restore_note)
+        override val icon get() = context.getDrawableCompat(R.drawable.cmod_box)
+    }
+
     class External(
         override val name: String,
         override val summary: String,

@@ -27,6 +27,13 @@
     </declare-styleable>
 
     <declare-styleable name="ActionLabel">
+        <attr name="cmodRowType" format="enum">
+            <enum name="compact" value="1" />
+            <enum name="brand" value="2" />
+            <enum name="summary" value="3" />
+            <enum name="option" value="4" />
+            <enum name="menu" value="5" />
+        </attr>
         <attr name="enabled" />
         <attr name="text" />
         <attr name="subtext" />
@@ -47,4 +54,14 @@
         <attr name="android:background" />
         <attr name="android:foreground" />
     </declare-styleable>
+    <attr name="cmodMuted" format="color" />
+    <attr name="cmodTrack" format="color" />
+    <attr name="cmodChip" format="color" />
+    <attr name="cmodField" format="color" />
+    <attr name="cmodLine" format="color" />
+
+    <attr name="cmodGood" format="color" />
+    <attr name="cmodWarn" format="color" />
+    <attr name="cmodModeSurface" format="color" />
+    <attr name="cmodModeInk" format="color" />
 </resources>

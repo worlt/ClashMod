@@ -29,6 +29,10 @@ ClashMod 基于 Clash Meta for Android 独立开发。公开仓库从清理后�
 - `geosite.dat`、域名规则和部分命名服务网段取自 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 的 2026-12-12 下载快照。项目采用 GPL-3.0，原始资料保留各自条款。`BundleMRS.7z` 由本项目重新打包。详见[数据来源、校验与生成方法](docs/RULES.md)。
 - 以上说明适用于安装包内的快照。配置指定的下载和更新可能使用其他来源。
 
+## 网站测试图标
+
+`design/src/main/res/drawable/cmod_site_*.xml` 由 [CVR 0ab23e89 的四份 SVG](https://github.com/clash-verge-rev/clash-verge-rev/tree/0ab23e89596d5931b082b97c1d4331a2500e983e/src/assets/image/test) 转为 Android 矢量图，沿用 GPL-3.0 声明，详见 NOTICE。Google、GitHub、YouTube 和 Apple 标识归各自权利人所有，不表示认可或合作。
+
 ## CVR 兼容性依据
 
 - ZIP 布局和索引字段参考上游的 [backup.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/0ab23e89596d5931b082b97c1d4331a2500e983e/src-tauri/src/core/backup.rs) 与 [prfitem.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/0ab23e89596d5931b082b97c1d4331a2500e983e/src-tauri/src/config/prfitem.rs)。

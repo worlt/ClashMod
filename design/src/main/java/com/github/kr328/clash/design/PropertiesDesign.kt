@@ -1,26 +1,37 @@
 package com.github.kr328.clash.design
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.TextView
+import androidx.core.view.doOnNextLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import com.github.kr328.clash.core.model.FetchStatus
 import com.github.kr328.clash.design.databinding.DesignPropertiesBinding
 import com.github.kr328.clash.design.dialog.ModelProgressBarConfigure
 import com.github.kr328.clash.design.dialog.requestModelTextInput
 import com.github.kr328.clash.design.dialog.withModelProgressBar
 import com.github.kr328.clash.design.util.*
+import com.github.kr328.clash.design.model.updateDuration
+import com.github.kr328.clash.design.model.validSubscription
+import com.github.kr328.clash.design.model.normalizeSubscription
 import com.github.kr328.clash.service.model.Profile
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.github.kr328.clash.design.dialog.confirmDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
 
 class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(context) {
     sealed class Request {
         object Commit : Request()
         object BrowseFiles : Request()
+        object MainFile : Request()
     }
 
     private val binding = DesignPropertiesBinding
@@ -29,7 +40,7 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
     override val root: View
         get() = binding.root
 
-    var profile: Profile
+    private var profile: Profile
         get() = binding.profile!!
         set(value) {
             binding.profile = value
@@ -59,66 +70,72 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
         }
     }
 
-    suspend fun requestExitWithoutSaving(): Boolean {
-        return withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine { ctx ->
-                val dialog = MaterialAlertDialogBuilder(context)
-                    .setTitle(R.string.exit_without_save)
-                    .setMessage(R.string.exit_without_save_warning)
-                    .setCancelable(true)
-                    .setPositiveButton(R.string.ok) { _, _ -> ctx.resume(true) }
-                    .setNegativeButton(R.string.cancel) { _, _ -> }
-                    .setOnDismissListener { if (!ctx.isCompleted) ctx.resume(false) }
-                    .show()
-
-                ctx.invokeOnCancellation { dialog.dismiss() }
-            }
-        }
+    suspend fun requestExitWithoutSaving(): Boolean = withContext(Dispatchers.Main) {
+        context.confirmDialog(context.getText(R.string.exit_without_save),
+            context.getText(R.string.cmod_discard_profile), context.getText(R.string.cmod_discard_action), destructive = true)
     }
 
     init {
         binding.self = this
-
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.tips.text = context.getHtml(R.string.tips_properties)
-
-        binding.scrollRoot.bindAppBarElevation(binding.activityBarLayout)
+        binding.profileName.doAfterTextChanged { binding.nameError.isVisible = false }
+        binding.source.doAfterTextChanged { binding.sourceError.isVisible = false }
+        binding.minutes.doAfterTextChanged { binding.intervalError.isVisible = false }
     }
 
-    fun inputName() {
-        launch {
-            val name = context.requestModelTextInput(
-                initial = profile.name,
-                title = context.getText(R.string.name),
-                hint = context.getText(R.string.properties),
-                error = context.getText(R.string.should_not_be_blank),
-                validator = ValidatorNotBlank
-            )
+    private var initialMinutes = ""
 
-            if (name != profile.name) {
-                profile = profile.copy(name = name)
-            }
+    fun bind(original: Profile) = with(binding) {
+        this@PropertiesDesign.profile = original
+        val local = original.type == Profile.Type.File
+        profileName.setText(original.name)
+        remote.isVisible = !local
+        localSection.isVisible = local
+        configFile.isVisible = local
+        copyInfo.isVisible = local && original.source.isNotEmpty()
+        if (local) {
+            profileName.imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        } else {
+            source.isEnabled = original.type == Profile.Type.Url
+            source.setText(original.source)
+            initialMinutes = if (original.interval == 0L) "" else TimeUnit.MILLISECONDS.toMinutes(original.interval).toString()
+            minutes.setText(initialMinutes)
         }
     }
 
-    fun inputUrl() {
-        if (profile.type == Profile.Type.External)
-            return
+    fun localFileStatus(present: Boolean) = with(binding) {
+        configFile.subtext = context.getText(if (present) R.string.cmod_local_config else R.string.cmod_choose_file)
+        fileError.isVisible = false
+    }
 
-        launch {
-            val url = context.requestModelTextInput(
-                initial = profile.source,
-                title = context.getText(R.string.url),
-                hint = context.getText(R.string.profile_url),
-                error = context.getText(R.string.accept_http_content),
-                validator = ValidatorHttpUrl
-            )
+    fun missingFile() = with(binding) { showError(configFile, fileError, R.string.cmod_missing_config) }
 
-            if (url != profile.source) {
-                profile = profile.copy(source = url)
-            }
+    fun changed(original: Profile) = profile != original || binding.profileName.text.toString() != original.name ||
+        (original.type == Profile.Type.Url && binding.source.text.toString() != original.source) ||
+        binding.minutes.text.toString() != initialMinutes
+
+    private fun showError(field: View, error: TextView, message: Int): Profile? {
+        if (field is EditText) field.requestFocus()
+        error.setText(message)
+        error.isVisible = true
+        error.doOnNextLayout { it.requestRectangleOnScreen(Rect(0, -field.height, it.width, it.height)) }
+        error.requestLayout()
+        return null
+    }
+
+    fun validated(): Profile? {
+        val name = binding.profileName.text.toString().trim()
+        if (name.isEmpty()) return showError(binding.profileName, binding.nameError, R.string.cmod_name_required)
+        if (profile.type == Profile.Type.File) return profile.copy(name = name)
+        val enteredUrl = binding.source.text.toString().trim()
+        val url = if (profile.type == Profile.Type.Url) normalizeSubscription(enteredUrl) else profile.source
+        if (profile.type == Profile.Type.Url && url != enteredUrl) binding.source.setText(url)
+        if (url.isBlank() || (profile.type == Profile.Type.Url && !validSubscription(url))) {
+            return showError(binding.source, binding.sourceError, R.string.cmod_link_required)
         }
+        val minutes = binding.minutes.text.toString()
+        val duration = if (minutes == initialMinutes) profile.interval else updateDuration(minutes)
+            ?: return showError(binding.minutes, binding.intervalError, R.string.cmod_bad_interval)
+        return profile.copy(name = name, source = url, interval = duration)
     }
 
     fun inputAgeSecretKey() {
@@ -138,28 +155,24 @@ class PropertiesDesign(context: Context) : Design<PropertiesDesign.Request>(cont
         }
     }
 
-    fun inputInterval() {
-        launch {
-            var minutes = TimeUnit.MILLISECONDS.toMinutes(profile.interval)
+    fun requestMainFile() {
+        requests.trySend(Request.MainFile)
+    }
 
-            minutes = context.requestModelTextInput(
-                initial = if (minutes == 0L) "" else minutes.toString(),
-                title = context.getText(R.string.auto_update),
-                hint = context.getText(R.string.auto_update_minutes),
-                error = context.getText(R.string.at_least_15_minutes),
-                validator = ValidatorAutoUpdateInterval
-            ).toLongOrNull() ?: 0
-
-            val interval = TimeUnit.MINUTES.toMillis(minutes)
-
-            if (interval != profile.interval) {
-                profile = profile.copy(interval = interval)
-            }
+    fun bindKeyboardSave(action: TextView) {
+        action.setText(R.string.save)
+        action.setOnClickListener { requestCommit() }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            action.isVisible = typing
+            binding.saveButton.isVisible = !typing
+            insets
         }
+        ViewCompat.requestApplyInsets(root)
     }
 
     fun requestCommit() {
-        requests.trySend(Request.Commit)
+        if (!progressing) requests.trySend(Request.Commit)
     }
 
     fun requestBrowseFiles() {

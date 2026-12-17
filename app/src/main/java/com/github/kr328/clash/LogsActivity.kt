@@ -58,7 +58,10 @@ class LogsActivity : BaseActivity<LogsDesign>() {
     private fun loadFiles(): List<LogFile> {
         val list = cacheDir.resolve("logs").listFiles()?.toList() ?: emptyList()
 
-        return list.mapNotNull { LogFile.parseFromFileName(it.name) }
+        return list.asSequence()
+            .filter { it.isFile }
+            .mapNotNull { LogFile.parseFromFileName(it.name) }
+            .toList()
     }
 
     private fun deleteAllLogs() {

@@ -14,8 +14,12 @@ import com.github.kr328.clash.common.compat.isLightStatusBarsCompat
 import com.github.kr328.clash.common.compat.isSystemBarsTranslucentCompat
 import com.github.kr328.clash.core.bridge.ClashException
 import com.github.kr328.clash.design.Design
+import com.github.kr328.clash.design.HomeSiteTester
+import com.github.kr328.clash.design.model.HomeSite
 import com.github.kr328.clash.design.model.DarkMode
 import com.github.kr328.clash.design.store.UiStore
+import com.github.kr328.clash.service.TunService
+import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.design.ui.DayNight
 import com.github.kr328.clash.design.util.resolveThemedBoolean
 import com.github.kr328.clash.design.util.resolveThemedColor
@@ -41,11 +45,18 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     protected var activityStarted: Boolean = false
     protected val clashRunning: Boolean
         get() = Remote.broadcasts.clashRunning
+    protected fun maybeTestSitesAfterNodeChange(changed: Boolean) {
+        if (!changed) return
+        HomeSiteTester.clear()
+        if (!clashRunning || !uiStore.enableVpn || !uiStore.autoTestSitesAfterNodeChange) return
+        val vpn = TunService.activeNetwork(this) ?: return
+        HomeSiteTester.test(HomeSite.decode(uiStore.homeSites), ServiceStore(this).allowIpv6, vpn)
+    }
     protected var design: D? = null
         set(value) {
             field = value
             if (value != null) {
-                setContentView(value.root)
+                setContentView(contentViewFor(value))
             } else {
                 setContentView(View(this))
             }
@@ -55,6 +66,8 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
     private var deferRunning = false
     private val nextRequestKey = AtomicInteger(0)
     private var dayNight: DayNight = DayNight.Day
+
+    protected open fun contentViewFor(design: D): View = design.root
 
     protected abstract suspend fun main()
 
@@ -196,28 +209,47 @@ abstract class BaseActivity<D : Design<*>> : AppCompatActivity(),
         }
     }
 
-    private fun applyDayNight(config: Configuration = resources.configuration) {
+    protected fun isEffectiveAppearanceChangePending(): Boolean = queryDayNight() != dayNight
+
+    protected fun applyDayNight(
+        config: Configuration = resources.configuration,
+        updateWindow: Boolean = true,
+    ) {
         val dayNight = queryDayNight(config)
+        // Theme.applyStyle is additive. Reset the previous forced palette first
+        // so switching dark -> light cannot leave old colorSurface values behind.
+        theme.setTo(resources.newTheme())
         when (dayNight) {
             DayNight.Night -> theme.applyStyle(R.style.AppThemeDark, true)
             DayNight.Day -> theme.applyStyle(R.style.AppThemeLight, true)
         }
 
+        if (this is SheetActivity<*>) theme.applyStyle(com.github.kr328.clash.R.style.CmodSheetOverlay, true)
+
+        // Window background is resolved when the Activity is created and does
+        // not follow later Theme.applyStyle calls. Refresh it with the palette.
+        theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground)).use { attributes ->
+            window.setBackgroundDrawable(attributes.getDrawable(0))
+        }
+        if (updateWindow) refreshWindowAppearance()
+
+        this.dayNight = dayNight
+    }
+
+    protected fun refreshWindowAppearance() {
         window.isAllowForceDarkCompat = false
         window.isSystemBarsTranslucentCompat = true
-        
         window.statusBarColor = resolveThemedColor(android.R.attr.statusBarColor)
         window.navigationBarColor = resolveThemedColor(android.R.attr.navigationBarColor)
-
         if (Build.VERSION.SDK_INT >= 23) {
             window.isLightStatusBarsCompat = resolveThemedBoolean(android.R.attr.windowLightStatusBar)
         }
-
         if (Build.VERSION.SDK_INT >= 27) {
             window.isLightNavigationBarCompat = resolveThemedBoolean(android.R.attr.windowLightNavigationBar)
         }
-
-        this.dayNight = dayNight
+        theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground)).use { attributes ->
+            window.setBackgroundDrawable(attributes.getDrawable(0))
+        }
     }
 
     enum class Event {

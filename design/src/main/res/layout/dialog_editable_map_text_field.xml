@@ -16,6 +16,8 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/key_view"
+                android:inputType="textUri|textNoSuggestions"
+                android:imeOptions="actionNext|flagNoPersonalizedLearning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -29,6 +31,8 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/value_view"
+                android:inputType="textUri|textNoSuggestions"
+                android:imeOptions="actionDone|flagNoPersonalizedLearning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
         </com.google.android.material.textfield.TextInputLayout>

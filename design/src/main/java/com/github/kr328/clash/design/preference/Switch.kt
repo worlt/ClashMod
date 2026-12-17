@@ -46,6 +46,7 @@ fun PreferenceScreen.switch(
             get() = binding.summaryView.text
             set(value) {
                 binding.summaryView.text = value
+                binding.summaryView.visibility = if (value.isNullOrBlank()) View.GONE else View.VISIBLE
             }
         override var listener: OnChangedListener? = null
         override var enabled: Boolean
@@ -67,9 +68,7 @@ fun PreferenceScreen.switch(
         impl.title = context.getString(title)
     }
 
-    if (summary != null) {
-        impl.summary = context.getString(summary)
-    }
+    impl.summary = summary?.let { context.getString(it) }
 
     impl.configure()
 

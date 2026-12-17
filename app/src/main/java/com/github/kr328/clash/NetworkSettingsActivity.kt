@@ -6,13 +6,19 @@ import com.github.kr328.clash.service.store.ServiceStore
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 
-class NetworkSettingsActivity : BaseActivity<NetworkSettingsDesign>() {
+class NetworkSettingsActivity : SheetActivity<NetworkSettingsDesign>(com.github.kr328.clash.design.R.string.cmod_network_settings) {
+    override fun onResume() {
+        super.onResume()
+        design?.refreshAccessControl()
+    }
+
     override suspend fun main() {
+        val running = clashRunning
         val design = NetworkSettingsDesign(
             this,
             uiStore,
             ServiceStore(this),
-            clashRunning,
+            running,
         )
 
         setContentDesign(design)
@@ -21,6 +27,8 @@ class NetworkSettingsActivity : BaseActivity<NetworkSettingsDesign>() {
             select<Unit> {
                 events.onReceive {
                     when (it) {
+                        // A stopped activity misses service broadcasts until it becomes visible again.
+                        Event.ActivityStart -> if (running != clashRunning) recreate()
                         Event.ClashStart, Event.ClashStop, Event.ServiceRecreated ->
                             recreate()
                         else -> Unit

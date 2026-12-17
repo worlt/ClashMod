@@ -4,7 +4,8 @@ import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.setUUID
 import com.github.kr328.clash.common.util.uuid
 import com.github.kr328.clash.design.PropertiesDesign
-import com.github.kr328.clash.design.ui.ToastDuration
+import androidx.activity.result.contract.ActivityResultContracts
+import com.github.kr328.clash.remote.FilesClient
 import com.github.kr328.clash.design.util.showExceptionToast
 import com.github.kr328.clash.service.model.Profile
 import com.github.kr328.clash.util.withProfile
@@ -14,8 +15,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import com.github.kr328.clash.design.R
 
-class PropertiesActivity : BaseActivity<PropertiesDesign>() {
-    private var canceled: Boolean = false
+class PropertiesActivity : SheetActivity<PropertiesDesign>(com.github.kr328.clash.design.R.string.cmod_edit) {
+    companion object {
+        const val EXTRA_EDITOR_TITLE = "editor_title"
+    }
+
+    private var filesChanged = false
+    private var confirming = false
     private lateinit var original: Profile
 
     override suspend fun main() {
@@ -26,13 +32,21 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
 
         original = withProfile { queryByUUID(uuid) } ?: return finish()
 
-        design.profile = original
+        design.bind(original)
+        val client = FilesClient(this)
+        suspend fun hasConfig() = client.list(uuid.toString()).any { it.id.endsWith("/config.yaml") && it.size > 0 }
+        if (original.type == Profile.Type.File) design.localFileStatus(hasConfig())
 
         setContentDesign(design)
 
-        defer {
-            canceled = true
+        panel?.views?.apply {
+            design.bindKeyboardSave(secondary)
+            heading.setText(intent.getIntExtra(EXTRA_EDITOR_TITLE, R.string.cmod_edit))
+            back.visibility = android.view.View.VISIBLE
+            back.setOnClickListener { onBackPressed() }
+        }
 
+        defer {
             withProfile { release(uuid) }
         }
 
@@ -40,15 +54,6 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
             select<Unit> {
                 events.onReceive {
                     when (it) {
-                        Event.ActivityStop -> {
-                            val profile = design.profile
-
-                            if (!canceled && profile != original) {
-                                withProfile {
-                                    patch(profile.uuid, profile.name, profile.source, profile.interval, profile.ageSecretKey)
-                                }
-                            }
-                        }
                         Event.ServiceRecreated -> {
                             finish()
                         }
@@ -57,11 +62,17 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
                 }
                 design.requests.onReceive {
                     when (it) {
-                        PropertiesDesign.Request.BrowseFiles -> {
-                            startActivity(FilesActivity::class.intent.setUUID(uuid))
+                        PropertiesDesign.Request.BrowseFiles, PropertiesDesign.Request.MainFile -> {
+                            val result = startActivityForResult(ActivityResultContracts.StartActivityForResult(),
+                                FilesActivity::class.intent.setUUID(uuid)
+                                    .putExtra(FilesActivity.EXTRA_MAIN_FILE, it == PropertiesDesign.Request.MainFile))
+                            if (result.resultCode == RESULT_OK) filesChanged = true
+                            if (original.type == Profile.Type.File) design.localFileStatus(hasConfig())
                         }
                         PropertiesDesign.Request.Commit -> {
-                            design.verifyAndCommit()
+                            val candidate = design.validated() ?: return@onReceive
+                            if (candidate.type == Profile.Type.File && !hasConfig()) design.missingFile()
+                            else design.commitProfile(candidate)
                         }
                     }
                 }
@@ -70,47 +81,40 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
     }
 
     override fun onBackPressed() {
-        design?.apply {
-            launch {
-                if (!progressing) {
-                    if (original == profile || requestExitWithoutSaving())
-                        finish()
-                }
+        val page = design ?: return super.onBackPressed()
+        if (page.progressing || confirming) return
+        confirming = true
+        launch {
+            try {
+                val dirty = original.pending || filesChanged || page.changed(original)
+                if (!dirty || page.requestExitWithoutSaving()) finish()
+            } finally {
+                confirming = false
             }
-        } ?: return super.onBackPressed()
+        }
     }
 
-    private suspend fun PropertiesDesign.verifyAndCommit() {
-        when {
-            profile.name.isBlank() -> {
-                showToast(R.string.empty_name, ToastDuration.Long)
-            }
-            profile.type != Profile.Type.File && profile.source.isBlank() -> {
-                showToast(R.string.invalid_url, ToastDuration.Long)
-            }
-            else -> {
-                try {
-                    withProcessing { updateStatus ->
-                        withProfile {
-                            patch(profile.uuid, profile.name, profile.source, profile.interval, profile.ageSecretKey)
+    private suspend fun PropertiesDesign.commitProfile(profile: Profile) {
+        try {
+            withProcessing { updateStatus ->
+                withProfile {
+                    patch(profile.uuid, profile.name, profile.source, profile.interval, profile.ageSecretKey)
 
-                            coroutineScope {
-                                commit(profile.uuid) {
-                                    launch {
-                                        updateStatus(it)
-                                    }
-                                }
+                    coroutineScope {
+                        commit(profile.uuid) {
+                            launch {
+                                updateStatus(it)
                             }
                         }
                     }
-
-                    setResult(RESULT_OK)
-
-                    finish()
-                } catch (e: Exception) {
-                    showExceptionToast(e)
                 }
             }
+
+            setResult(RESULT_OK)
+
+            finish()
+        } catch (e: Exception) {
+            showExceptionToast(e)
         }
     }
 }

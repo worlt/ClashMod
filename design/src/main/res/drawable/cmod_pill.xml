@@ -1,0 +1,12 @@
+﻿<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <inset android:insetTop="5dp" android:insetBottom="5dp" android:insetLeft="3dp" android:insetRight="3dp">
+            <shape><solid android:color="?attr/colorPrimary" /><corners android:radius="21dp" /></shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:insetTop="5dp" android:insetBottom="5dp" android:insetLeft="3dp" android:insetRight="3dp">
+            <shape><solid android:color="?attr/colorSurface" /><corners android:radius="21dp" /></shape>
+        </inset>
+    </item>
+</selector>

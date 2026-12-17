@@ -2,8 +2,6 @@ package com.github.kr328.clash.design.component
 
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.Rect
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.design.model.ProxyState
 import kotlin.math.absoluteValue
@@ -16,8 +14,6 @@ class ProxyViewState(
     private val link: ProxyState?
 ) {
     val paint = Paint()
-    val rect = Rect()
-    val path = Path()
 
     var title: String = ""
     var subtitle: String = ""
@@ -26,6 +22,7 @@ class ProxyViewState(
     var controls: Int = config.unselectedControl
 
     private var delay: Int = 0
+    val isCurrent: Boolean get() = proxy.name == parent.now
     private var selected: Boolean = false
     private var parentNow: String = ""
     private var linkNow: String? = null
@@ -58,7 +55,9 @@ class ProxyViewState(
 
         if (delay != proxy.delay) {
             delay = proxy.delay
-            delayText = if (proxy.delay in 0..Short.MAX_VALUE) proxy.delay.toString() else ""
+            delayText = if (proxy.delay in 1..Short.MAX_VALUE) config.context.getString(
+                com.github.kr328.clash.design.R.string.cmod_delay, proxy.delay
+            ) else ""
         }
 
         if (parentNow !== parent.now) {

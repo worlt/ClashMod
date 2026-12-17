@@ -1,14 +1,16 @@
 package com.github.kr328.clash
 
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
+import com.github.kr328.clash.util.withClash
+import com.github.kr328.clash.util.savedRules
+import com.github.kr328.clash.BaseActivity.Event
 import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.setUUID
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.design.ProfilesDesign
+import com.github.kr328.clash.design.store.ProxyBookmarks
 import com.github.kr328.clash.design.ui.ToastDuration
+import com.github.kr328.clash.design.util.showExceptionToast
+import kotlinx.coroutines.CancellationException
 import com.github.kr328.clash.service.model.Profile
 import com.github.kr328.clash.util.withProfile
 import kotlinx.coroutines.Dispatchers
@@ -20,9 +22,18 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 import com.github.kr328.clash.design.R
 
-class ProfilesActivity : BaseActivity<ProfilesDesign>() {
+internal class ProfilesScreen(host: TabActivity) : TabScreen<ProfilesDesign>(host, MainTab.Profiles) {
+    private val pendingBulkUpdates = mutableSetOf<UUID>()
+
+    override fun onBackPressed() {
+        val page = design
+        if (page != null && page.section != ProfilesDesign.Section.Subscriptions) {
+            page.select(ProfilesDesign.Section.Subscriptions)
+        } else super.onBackPressed()
+    }
+
     override suspend fun main() {
-        val design = ProfilesDesign(this)
+        val design = ProfilesDesign(host)
 
         setContentDesign(design)
 
@@ -34,7 +45,9 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                     when (it) {
                         Event.ActivityStart, Event.ProfileChanged -> {
                             design.fetch()
+                            design.refreshSection()
                         }
+                        Event.ClashStart, Event.ClashStop, Event.ProfileLoaded -> design.refreshSection()
                         else -> Unit
                     }
                 }
@@ -42,26 +55,69 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                     when (it) {
                         ProfilesDesign.Request.Create ->
                             startActivity(NewProfileActivity::class.intent)
-                        ProfilesDesign.Request.UpdateAll ->
-                            withProfile {
+                        ProfilesDesign.Request.RestoreBackup ->
+                            startActivity(BackupRestoreActivity::class.intent)
+                        ProfilesDesign.Request.Override -> startActivity(OverrideSettingsActivity::class.intent)
+                        ProfilesDesign.Request.Geo -> startActivity(MetaFeatureSettingsActivity::class.intent
+                            .putExtra(MetaFeatureSettingsActivity.EXTRA_GEO_ONLY, true))
+                        ProfilesDesign.Request.Resources -> design.showResources(when {
+                            !clashRunning -> R.string.cmod_need_service
+                            withClash { queryProviders().isEmpty() } -> R.string.cmod_no_resources
+                            else -> null
+                        })
+                        ProfilesDesign.Request.Providers -> {
+                            if (clashRunning) startActivity(ProvidersActivity::class.intent)
+                            else design.showResources(R.string.cmod_need_service)
+                        }
+                        ProfilesDesign.Request.Rules -> {
+                            val profile = withProfile { queryActive() }
+                            if (profile == null) {
+                                design.showRules(null, R.string.cmod_choose_saved)
+                                return@onReceive
+                            }
+                            val rules = withContext(Dispatchers.IO) {
+                                val file = filesDir.resolve("imported/${profile.uuid}/config.yaml")
                                 try {
-                                    queryAll().forEach { p ->
-                                        if (p.imported && p.type != Profile.Type.File)
-                                            update(p.uuid)
-                                    }
-                                }
-                                finally {
-                                    withContext(Dispatchers.Main) {
-                                        design.finishUpdateAll();
-                                    }
+                                    require(file.length() in 1..8_388_608L)
+                                    file.bufferedReader().use { savedRules(it) }
+                                } catch (_: Exception) {
+                                    null // Parser diagnostics can contain private configuration lines.
                                 }
                             }
+                            if (!activityStarted) return@onReceive
+                            design.showRules(rules, if (rules == null) R.string.cmod_rule_error else R.string.cmod_no_rules)
+                        }
+                        ProfilesDesign.Request.UpdateAll -> {
+                            try {
+                                val profiles = withProfile {
+                                    queryAll().filter { it.imported && it.type != Profile.Type.File }
+                                }
+                                pendingBulkUpdates.clear()
+                                pendingBulkUpdates.addAll(profiles.map { it.uuid })
+                                if (pendingBulkUpdates.isEmpty()) {
+                                    design.finishUpdateAll()
+                                } else {
+                                    withProfile {
+                                        profiles.forEach { update(it.uuid) }
+                                    }
+                                }
+                            } catch (error: CancellationException) {
+                                pendingBulkUpdates.clear()
+                                design.finishUpdateAll()
+                                throw error
+                            } catch (error: Exception) {
+                                pendingBulkUpdates.clear()
+                                design.finishUpdateAll()
+                                design.showExceptionToast(error)
+                            }
+                        }
                         is ProfilesDesign.Request.Update ->
                             withProfile { update(it.profile.uuid) }
-                        is ProfilesDesign.Request.Delete ->
+                        is ProfilesDesign.Request.Delete -> {
                             withProfile { delete(it.profile.uuid) }
-                        is ProfilesDesign.Request.Edit ->
-                            startActivity(PropertiesActivity::class.intent.setUUID(it.profile.uuid))
+                            ProxyBookmarks.clearProfile(this@ProfilesScreen, it.profile.uuid.toString())
+                        }
+                        is ProfilesDesign.Request.Edit -> editProfile(it.profile)
                         is ProfilesDesign.Request.Active -> {
                             withProfile {
                                 if (it.profile.imported)
@@ -73,7 +129,7 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
                         is ProfilesDesign.Request.Duplicate -> {
                             val uuid = withProfile { clone(it.profile.uuid) }
 
-                            startActivity(PropertiesActivity::class.intent.setUUID(uuid))
+                            editProfile(it.profile, uuid)
                         }
                         is ProfilesDesign.Request.ShareQrCode ->
                             design.showProfileQrCode(it.profile)
@@ -88,6 +144,15 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
         }
     }
 
+    private suspend fun editProfile(source: Profile, copy: UUID? = null) {
+        val editor = PropertiesActivity::class.intent.setUUID(copy ?: source.uuid)
+        if (copy != null) editor.putExtra(PropertiesActivity.EXTRA_EDITOR_TITLE, R.string.cmod_new_copy)
+        val result = startActivityForResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), editor)
+        if (result.resultCode == RESULT_CANCELED && source.imported && !isFinishing) {
+            withProfile { queryByUUID(source.uuid) }?.let { design?.showMenu(it) }
+        }
+    }
+
     private suspend fun ProfilesDesign.fetch() {
         withProfile {
             patchProfiles(queryAll())
@@ -97,6 +162,7 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
     override fun onProfileUpdateCompleted(uuid: UUID?) {
         if(uuid == null)
             return;
+        completeBulkUpdate(uuid)
         launch {
             var name: String? = null;
             withProfile {
@@ -111,6 +177,7 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
     override fun onProfileUpdateFailed(uuid: UUID?, reason: String?) {
         if(uuid == null)
             return;
+        completeBulkUpdate(uuid)
         launch {
             var name: String? = null;
             withProfile {
@@ -126,4 +193,12 @@ class ProfilesActivity : BaseActivity<ProfilesDesign>() {
             }
         }
     }
+
+    private fun completeBulkUpdate(uuid: UUID) {
+        if (pendingBulkUpdates.remove(uuid) && pendingBulkUpdates.isEmpty()) {
+            design?.finishUpdateAll()
+        }
+    }
 }
+
+class ProfilesActivity : TabEntryActivity(MainTab.Profiles)

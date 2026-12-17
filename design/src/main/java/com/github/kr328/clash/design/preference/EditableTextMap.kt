@@ -126,23 +126,21 @@ private suspend fun requestModelInputEntry(
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(title)
-            .setNegativeButton(R.string.cancel) { _, _ -> }
+            .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.ok) { _, _ ->
                 val k = binding.keyView.text?.toString()?.trim() ?: ""
                 val v = binding.valueView.text?.toString()?.trim() ?: ""
 
-                if (k.isNotEmpty() && v.isNotEmpty()) {
+                if (ctx.isActive && k.isNotEmpty() && v.isNotEmpty()) {
                     ctx.resume(k to v)
                 }
             }
             .setView(binding.root)
             .create()
 
-        dialog.setOnCancelListener {
-            if (!ctx.isCompleted) {
-                ctx.resume(null)
-            }
-        }
+        // Button dismissals, including incomplete entries, also finish the pending add.
+        dialog.setOnDismissListener { if (ctx.isActive) ctx.resume(null) }
+        ctx.invokeOnCancellation { dialog.dismiss() }
 
         dialog.show()
     }

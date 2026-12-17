@@ -13,7 +13,7 @@ import com.github.kr328.clash.common.util.setUUID
 import com.github.kr328.clash.design.NewProfileDesign
 import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.model.ProfileProvider
-import com.github.kr328.clash.design.util.showExceptionToast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.github.kr328.clash.service.model.Profile
 import com.github.kr328.clash.util.withProfile
 import io.github.g00fy2.quickie.QRResult
@@ -29,7 +29,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import java.util.*
 
-class NewProfileActivity : BaseActivity<NewProfileDesign>() {
+class NewProfileActivity : SheetActivity<NewProfileDesign>(com.github.kr328.clash.design.R.string.cmod_add) {
     private val self: NewProfileActivity
         get() = this
 
@@ -50,17 +50,26 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                 design.requests.onReceive {
                     when (it) {
                         is NewProfileDesign.Request.Create -> {
-                            withProfile {
+                            if (it.provider is ProfileProvider.Backup) {
+                                val result = startActivityForResult(ActivityResultContracts.StartActivityForResult(),
+                                    BackupRestoreActivity::class.intent)
+                                if (result.resultCode == RESULT_OK) {
+                                    setResult(RESULT_OK)
+                                    finish()
+                                }
+                                return@onReceive
+                            }
+                            val uuid = withProfile {
                                 val name = getString(R.string.new_profile)
 
-                                val uuid: UUID? = when (val p = it.provider) {
+                                when (val p = it.provider) {
                                     is ProfileProvider.File ->
                                         create(Profile.Type.File, name)
 
                                     is ProfileProvider.Url ->
                                         create(Profile.Type.Url, name)
 
-                                    is ProfileProvider.QR -> {
+                                    is ProfileProvider.Backup, is ProfileProvider.QR -> {
                                         null
                                     }
 
@@ -80,10 +89,11 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                                         }
                                     }
                                 }
-
-                                if (uuid != null)
-                                    launchProperties(uuid)
                             }
+                            if (uuid != null) launchProperties(uuid, when (it.provider) {
+                                is ProfileProvider.File -> R.string.cmod_import_file
+                                else -> R.string.cmod_import_link
+                            })
                         }
 
                         is NewProfileDesign.Request.OpenDetail -> {
@@ -109,14 +119,16 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(data))
     }
 
-    private suspend fun launchProperties(uuid: UUID) {
+    private suspend fun launchProperties(uuid: UUID, title: Int) {
         val r = startActivityForResult(
             ActivityResultContracts.StartActivityForResult(),
-            PropertiesActivity::class.intent.setUUID(uuid)
+            PropertiesActivity::class.intent.setUUID(uuid).putExtra(PropertiesActivity.EXTRA_EDITOR_TITLE, title)
         )
 
-        if (r.resultCode == Activity.RESULT_OK)
+        if (r.resultCode == Activity.RESULT_OK) {
+            setResult(RESULT_OK)
             finish()
+        }
     }
 
     private suspend fun ProfileProvider.External.get(): Pair<Uri, String?>? {
@@ -161,9 +173,10 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
             }
 
             listOf(
-                ProfileProvider.File(self),
                 ProfileProvider.Url(self),
-                ProfileProvider.QR(self)
+                ProfileProvider.QR(self),
+                ProfileProvider.File(self),
+                ProfileProvider.Backup(self)
             ) + providers
         }
     }
@@ -174,27 +187,48 @@ class NewProfileActivity : BaseActivity<NewProfileDesign>() {
                 is QRSuccess -> {
                     val url = result.content.rawValue
                         ?: result.content.rawBytes?.let { String(it) }.orEmpty()
-
-                    createProfileByQrCode(url)
+                    if (url.isBlank()) {
+                        showScanFailure(R.string.cmod_qr_empty, retry = true)
+                    } else {
+                        createProfileByQrCode(url.trim())
+                    }
                 }
 
                 QRUserCanceled -> {}
-                QRMissingPermission -> design?.showExceptionToast(getString(R.string.import_from_qr_no_permission))
-                is QRError -> design?.showExceptionToast(getString(R.string.import_from_qr_exception))
+                QRMissingPermission -> showPermissionRecovery()
+                is QRError -> showScanFailure(R.string.import_from_qr_exception, retry = true)
             }
         }
     }
 
+    private fun showScanFailure(message: Int, retry: Boolean) {
+        if (isFinishing || isDestroyed) return
+        MaterialAlertDialogBuilder(this)
+            .setMessage(message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(if (retry) R.string.cmod_retry_scan else android.R.string.ok) { _, _ ->
+                if (retry && !isFinishing && !isDestroyed) scanLauncher.launch(null)
+            }
+            .show()
+    }
+
+    private fun showPermissionRecovery() {
+        if (isFinishing || isDestroyed) return
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.import_from_qr_no_permission)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton(R.string.cmod_retry_scan) { _, _ -> scanLauncher.launch(null) }
+            .setPositiveButton(R.string.cmod_open_app_settings) { _, _ ->
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.fromParts("package", packageName, null)))
+            }
+            .show()
+    }
+
     private suspend fun createProfileByQrCode(url: String) {
-        withProfile {
-            launchProperties(
-                create(
-                    type = Profile.Type.Url,
-                    name = getString(R.string.new_profile),
-                    url,
-                )
-            )
+        val uuid = withProfile {
+            create(Profile.Type.Url, getString(R.string.new_profile), url)
         }
+        launchProperties(uuid, R.string.cmod_qr)
     }
 
 }

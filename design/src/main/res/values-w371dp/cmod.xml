@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="cmod_gutter">16dp</dimen>
+    <dimen name="cmod_grid_gutter">11dp</dimen>
+    <dimen name="cmod_summary_inset">16dp</dimen>
+    <dimen name="cmod_quota_inset">61dp</dimen>
+</resources>

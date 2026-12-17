@@ -18,4 +18,6 @@
     <string name="provider_files">Provider Files</string>
     <string name="profile_updater">Profile Updater</string>
     <string name="profile_updating">Profile Updating</string>
+    <string name="file_name_taken">A file or folder with this name already exists</string>
+    <string name="rename_failed">Unable to rename the file or folder</string>
 </resources>

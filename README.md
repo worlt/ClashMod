@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="ClashMod 图标">
+<img src="app/src/main/ic_launcher-playstore.png" width="96" alt="ClashMod 图标">
 
 # ClashMod
 

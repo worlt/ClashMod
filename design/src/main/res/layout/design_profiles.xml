@@ -9,16 +9,11 @@
         <import type="android.view.View" />
     </data>
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <LinearLayout android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:paddingStart="@{self.surface.insets.start}"
         android:paddingEnd="@{self.surface.insets.end}">
-
-        <include
-            android:id="@+id/main_list"
-            layout="@layout/common_recycler_list"
-            app:insets="@{self.surface.insets}" />
 
         <com.github.kr328.clash.design.view.ActivityBarLayout
             android:id="@+id/activity_bar_layout"
@@ -29,7 +24,7 @@
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingEnd="@dimen/item_tailing_margin">
+                android:paddingEnd="10dp">
 
                 <include
                     layout="@layout/common_activity_bar"
@@ -48,37 +43,106 @@
 
                     <ImageView
                         android:id="@+id/update_view"
-                        android:layout_width="@dimen/item_tailing_component_size"
-                        android:layout_height="@dimen/item_tailing_component_size"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_gravity="end|center_vertical"
-                        android:layout_marginStart="@dimen/item_tailing_margin"
+                        android:layout_marginStart="0dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
-                        android:contentDescription="@string/_new"
+                        android:contentDescription="@string/update_all"
                         android:focusable="true"
                         android:onClick="@{() -> self.requestUpdateAll()}"
-                        android:padding="@dimen/toolbar_image_action_padding"
-                        android:src="@drawable/ic_baseline_sync"
+                        android:padding="12dp"
+                        android:src="@drawable/cmod_refresh"
                         android:visibility="gone" />
                 </FrameLayout>
 
                 <ImageView
                     android:id="@+id/add_view"
-                    android:layout_width="@dimen/item_tailing_component_size"
-                    android:layout_height="@dimen/item_tailing_component_size"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:layout_gravity="end|center_vertical"
-                    android:layout_marginStart="@dimen/item_tailing_margin"
+                    android:layout_marginStart="0dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
-                    android:contentDescription="@string/_new"
+                    android:contentDescription="@string/cmod_add"
                     android:focusable="true"
                     android:onClick="@{() -> self.requestCreate()}"
-                    android:padding="@dimen/toolbar_image_action_padding"
-                    android:src="@drawable/ic_baseline_add" />
+                    android:padding="12dp"
+                    android:src="@drawable/cmod_plus" android:tint="?attr/colorControlNormal" />
 
             </RelativeLayout>
         </com.github.kr328.clash.design.view.ActivityBarLayout>
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/cmod_gutter" android:layout_marginEnd="@dimen/cmod_gutter" android:layout_marginTop="6dp" android:layout_marginBottom="4dp" android:padding="4dp" android:background="@drawable/cmod_track">
+            <TextView android:id="@+id/subscriptions" style="@style/CmodSection" android:text="@string/cmod_subscriptions"
+                android:textStyle="bold" android:textColor="?attr/colorPrimary" android:background="@drawable/cmod_segment" />
+            <TextView android:id="@+id/rules" style="@style/CmodSection" android:text="@string/rule" />
+            <TextView android:id="@+id/override_settings" style="@style/CmodSection" android:text="@string/override" />
+            <TextView android:id="@+id/resources" style="@style/CmodSection" android:text="@string/cmod_resources" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <com.github.kr328.clash.design.view.AppRecyclerView android:id="@+id/main_list"
+                android:layout_width="match_parent" android:layout_height="match_parent" />
+        <LinearLayout android:id="@+id/loading_profiles" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingHorizontal="20dp" android:paddingVertical="14dp"
+            android:background="@drawable/cmod_card" android:visibility="gone"
+            android:importantForAccessibility="yes" android:accessibilityLiveRegion="polite">
+            <ProgressBar android:layout_width="24dp" android:layout_height="24dp"
+                android:indeterminate="true" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:text="@string/cmod_profiles_loading"
+                android:textSize="14sp" android:textColor="?attr/cmodMuted" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/empty_add" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_gravity="center"
+            android:layout_marginHorizontal="@dimen/cmod_gutter"
+            android:orientation="vertical" android:gravity="center"
+            android:paddingHorizontal="22dp" android:paddingVertical="24dp"
+            android:background="@drawable/cmod_card" android:visibility="gone">
+            <ImageView android:layout_width="52dp" android:layout_height="52dp"
+                android:padding="13dp" android:background="@drawable/cmod_chip"
+                android:src="@drawable/cmod_file" android:tint="?attr/colorPrimary"
+                android:importantForAccessibility="no" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center"
+                android:text="@string/cmod_empty" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:layout_marginBottom="8dp"
+                android:gravity="center" android:lineSpacingExtra="3dp"
+                android:text="@string/cmod_profiles_empty_hint" android:textColor="?attr/cmodMuted"
+                android:textSize="14sp" />
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:onClick="@{() -> self.requestCreate()}"
+                android:text="@string/cmod_add" />
+            <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                android:layout_marginTop="4dp"
+                android:onClick="@{() -> self.requestRestoreBackup()}"
+                app:icon="@drawable/cmod_box" app:text="@string/restore_backup" />
+        </LinearLayout>
+
+            <ListView android:id="@+id/rule_list" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:visibility="gone"
+                android:layout_marginHorizontal="@dimen/cmod_gutter" android:layout_marginTop="6dp"
+                android:layout_marginBottom="10dp" android:background="@drawable/cmod_card"
+                android:padding="16dp" android:clipToPadding="false"
+                android:divider="?attr/cmodLine" android:dividerHeight="1px" />
+            <androidx.core.widget.NestedScrollView android:id="@+id/detail" android:visibility="gone"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:paddingHorizontal="@dimen/cmod_gutter" android:paddingTop="6dp">
+                <LinearLayout style="@style/CmodGroup" android:paddingHorizontal="16dp" android:paddingVertical="10dp" android:divider="@drawable/cmod_line" android:showDividers="middle">
+                    <TextView android:id="@+id/message" style="@style/CmodRow" android:textSize="15sp"
+                        android:paddingVertical="6dp" android:accessibilityLiveRegion="polite" />
+                    <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/collections"
+                        style="@style/CmodMenuRow" app:icon="@drawable/cmod_refresh" app:text="@string/cmod_collections" />
+                    <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/geo"
+                        style="@style/CmodMenuRow" app:icon="@drawable/cmod_globe" app:text="@string/cmod_geo" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
+    </LinearLayout>
 </layout>

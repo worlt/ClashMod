@@ -105,7 +105,13 @@ class FilesProvider : DocumentsProvider() {
                 throw IllegalArgumentException("unable to rename $document")
             }
 
-            document.file.renameTo(parent.resolve(name))
+            val target = parent.resolve(name)
+            synchronized(this@FilesProvider) {
+                if (target != document.file) {
+                    require(!target.exists()) { context!!.getString(R.string.file_name_taken) }
+                    check(document.file.renameTo(target)) { context!!.getString(R.string.rename_failed) }
+                }
+            }
 
             path.copy(relative = path.relative.dropLast(1) + name).toString()
         }

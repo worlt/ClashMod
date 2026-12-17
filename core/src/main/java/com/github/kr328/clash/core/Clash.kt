@@ -42,6 +42,8 @@ object Clash {
         return Json.decodeFromString(TunnelState.serializer(), json)
     }
 
+    fun queryConnections(details: Boolean): String = Bridge.nativeQueryConnections(details)
+
     fun queryTrafficNow(): Traffic {
         return Bridge.nativeQueryTrafficNow()
     }

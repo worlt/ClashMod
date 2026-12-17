@@ -25,43 +25,68 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="@{(float) self.surface.insets.top + @dimen/toolbar_height}"
+                android:paddingStart="@dimen/cmod_gutter"
+                android:paddingEnd="@dimen/cmod_gutter"
+                android:paddingTop="@{(float) self.surface.insets.top + @dimen/cmod_settings_header}"
                 android:paddingBottom="@{self.surface.insets.bottom}">
 
-                <com.github.kr328.clash.design.view.ActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> self.request(Request.StartApp)}"
-                    app:icon="@drawable/ic_baseline_settings"
-                    app:text="@string/app" />
+                <LinearLayout style="@style/CmodGroup" android:layout_marginBottom="10dp">
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodBrand"
+                        android:id="@+id/brand" android:onClick="@{() -> self.request(Request.OpenAbout)}" app:subtext="@string/cmod_about_detail"
+                        app:icon="@drawable/ic_clash" app:text="@string/application_name" />
+                </LinearLayout>
 
-                <com.github.kr328.clash.design.view.ActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> self.request(Request.StartNetwork)}"
-                    app:icon="@drawable/ic_baseline_dns"
-                    app:text="@string/network" />
+                <TextView style="@style/CmodSettingsHeading" android:text="@string/cmod_general" />
+                <LinearLayout style="@style/CmodSettingsGroup">
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:id="@+id/backup" android:onClick="@{() -> self.request(Request.StartBackupRestore)}"
+                        app:icon="@drawable/cmod_box" app:text="@string/backup_restore" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.StartApp)}"
+                        app:icon="@drawable/cmod_settings" app:text="@string/cmod_app_settings" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:id="@+id/appearance" android:onClick="@{() -> self.request(Request.Appearance)}"
+                        app:icon="@drawable/cmod_moon" app:text="@string/cmod_appearance" />
+                </LinearLayout>
 
-                <com.github.kr328.clash.design.view.ActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> self.request(Request.StartOverride)}"
-                    app:icon="@drawable/ic_baseline_extension"
-                    app:text="@string/override" />
+                <TextView style="@style/CmodSettingsHeading" android:text="@string/cmod_network" />
+                <LinearLayout style="@style/CmodSettingsGroup">
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.StartNetwork)}"
+                        app:icon="@drawable/cmod_globe" app:text="@string/cmod_network_settings" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.OpenAccessControl)}"
+                        app:icon="@drawable/cmod_proxy" app:text="@string/cmod_apps" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.StartOverride)}"
+                        app:icon="@drawable/cmod_file" app:text="@string/override" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.StartMetaFeature)}"
+                        app:icon="@drawable/cmod_bolt" app:text="@string/meta_features" />
+                </LinearLayout>
 
-                <com.github.kr328.clash.design.view.ActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> self.request(Request.StartMetaFeature)}"
-                    app:icon="@drawable/ic_baseline_meta"
-                    app:text="@string/meta_features" />
-
-                <com.github.kr328.clash.design.view.ActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> self.request(Request.StartBackupRestore)}"
-                    app:icon="@drawable/ic_baseline_restore"
-                    app:text="@string/backup_restore" />
+                <TextView style="@style/CmodSettingsHeading" android:text="@string/cmod_tools" />
+                <LinearLayout style="@style/CmodSettingsGroup">
+                    <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/sites" style="@style/CmodAction"
+                        app:icon="@drawable/cmod_locate" app:text="@string/cmod_sites" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:id="@+id/logs" android:onClick="@{() -> self.request(Request.OpenLogs)}"
+                        app:icon="@drawable/cmod_journal" app:text="@string/cmod_logs" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:onClick="@{() -> self.request(Request.OpenHelp)}"
+                        app:icon="@drawable/cmod_help" app:text="@string/cmod_help" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:id="@+id/legal"
+                        app:icon="@drawable/cmod_shield" app:text="@string/legal_documents" />
+                </LinearLayout>
 
             </LinearLayout>
         </com.github.kr328.clash.design.view.ObservableScrollView>
@@ -73,7 +98,7 @@
             android:paddingTop="@{self.surface.insets.top}"
             android:paddingEnd="@dimen/item_tailing_margin">
 
-            <include layout="@layout/common_activity_bar" />
+            <include layout="@layout/common_activity_bar" android:layout_width="match_parent" android:layout_height="@dimen/cmod_settings_header" />
         </com.github.kr328.clash.design.view.ActivityBarLayout>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

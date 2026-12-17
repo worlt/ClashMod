@@ -55,6 +55,9 @@
     <string name="application_crashed">Application Crashed</string>
     <string name="application_broken_tips">App lacks the necessary runtime components, which is usually caused by downloading an incomplete apk.</string>
     <string name="reinstall">Reinstall</string>
+    <string name="retry_apk_check">Check installation again</string>
+    <string name="apk_check_still_failed">Required runtime files are still missing. Reinstall the complete APK.</string>
+    <string name="crash_log_unavailable">No crash details are available. The system may have cleared the crash log.</string>
 
     <string name="profile">Profile</string>
     <string name="name">Name</string>
@@ -349,6 +352,7 @@
     <string name="import_asn_file">Import ASN Database</string>
     <string name="press_to_import">Press to import...</string>
     <string name="geofile_import_failed">Import failed</string>
+    <string name="geofile_unknown_name">Selected file</string>
     <string name="geofile_unknown_db_format">Unknown Database format</string>
     <string name="geofile_unknown_db_format_message">Only %1$s are supported</string>
     <string name="geofile_imported">%1$s imported</string>
@@ -357,6 +361,7 @@
     <string name="external_control_activity">External Control</string>
     <string name="external_control_started">ClashMod service started</string>
     <string name="external_control_stopped">ClashMod service stopped</string>
+    <string name="external_config_import_failed">Unable to prepare the imported configuration</string>
 
     <string name="hide_app_icon_title">Hide App Icon</string>
     <string name="hide_app_icon_desc">You can dial *#*#25274663#*#* to open this App</string>
@@ -364,6 +369,9 @@
     <string name="hide_from_recents_desc">Hide app from the Recent apps screen</string>
     <string name="import_from_qr_no_permission">Camera access is restricted. Please enable it in Settings.</string>
     <string name="import_from_qr_exception">An unhandled system exception occurred.</string>
+    <string name="cmod_retry_scan">Scan again</string>
+    <string name="cmod_open_app_settings">Open app settings</string>
+    <string name="cmod_qr_empty">No text was found in this QR code.</string>
 
     <string name="shortcut_toggle_short">Toggle ClashMod</string>
     <string name="shortcut_toggle_long">Toggle ClashMod service on/off</string>

@@ -16,4 +16,6 @@
     <string name="profile_updating">配置更新中</string>
     <string name="profile_service_status">配置文件服务状态</string>
     <string name="profile_process_result">配置文件处理结果</string>
+    <string name="file_name_taken">已存在同名文件或文件夹</string>
+    <string name="rename_failed">无法重命名文件或文件夹</string>
 </resources>

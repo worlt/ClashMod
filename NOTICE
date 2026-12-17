@@ -16,7 +16,9 @@ Third-party software licenses
  * Clash
  * Clash Meta for Android (MetaCubeX) - Android application base
  * Mihomo (MetaCubeX) - core submodule
- * Clash Verge Rev - backup compatibility and ITEM_SCRIPT template text
+ * Clash Verge Rev - backup compatibility, ITEM_SCRIPT template text and
+   four website icons converted from SVG to Android vector drawables.
+   Website marks belong to their respective owners.
    Source revisions and modifications are listed in UPSTREAM.md.
 ==========================================================================
                     GNU GENERAL PUBLIC LICENSE

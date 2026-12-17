@@ -1,19 +1,13 @@
 package com.github.kr328.clash.design
 
 import android.content.Context
+import com.github.kr328.clash.design.dialog.scrollable
+import com.github.kr328.clash.design.dialog.sheetList
 import android.os.Build
-import android.view.View
-import com.github.kr328.clash.design.databinding.DesignSettingsCommonBinding
 import com.github.kr328.clash.design.preference.*
 import com.github.kr328.clash.design.store.UiStore
-import com.github.kr328.clash.design.ui.ToastDuration
-import com.github.kr328.clash.design.util.applyFrom
-import com.github.kr328.clash.design.util.bindAppBarElevation
-import com.github.kr328.clash.design.util.layoutInflater
-import com.github.kr328.clash.design.util.root
 import com.github.kr328.clash.service.model.AccessControlMode
 import com.github.kr328.clash.service.store.ServiceStore
-import kotlinx.coroutines.launch
 
 class NetworkSettingsDesign(
     context: Context,
@@ -25,20 +19,15 @@ class NetworkSettingsDesign(
         StartAccessControlList
     }
 
-    private val binding = DesignSettingsCommonBinding
-        .inflate(context.layoutInflater, context.root, false)
-
-    override val root: View
-        get() = binding.root
+    private val body = context.sheetList()
+    private lateinit var modePreference: SelectableListPreference<AccessControlMode>
+    private lateinit var appsPreference: ClickablePreference
+    private val accessControlStore = srvStore
+    override val root = body.scrollable()
 
     init {
-        binding.surface = surface
-
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.scrollRoot.bindAppBarElevation(binding.activityBarLayout)
-
         val screen = preferenceScreen(context) {
+            note(if (running) R.string.cmod_vpn_note else R.string.cmod_system_proxy_note)
             val vpnDependencies: MutableList<Preference> = mutableListOf()
 
             val vpn = switch(
@@ -54,7 +43,6 @@ class NetworkSettingsDesign(
                 }
             }
 
-            category(R.string.vpn_service_options)
 
             switch(
                 value = srvStore::bypassPrivateNetwork,
@@ -111,26 +99,18 @@ class NetworkSettingsDesign(
                 configure = vpnDependencies::add,
             )
 
-            selectableList(
-                value = srvStore::accessControlMode,
-                values = AccessControlMode.values(),
-                valuesText = arrayOf(
-                    R.string.allow_all_apps,
-                    R.string.allow_selected_apps,
-                    R.string.deny_selected_apps
-                ),
-                title = R.string.access_control_mode,
-                configure = vpnDependencies::add,
-            )
+            modePreference = accessControlMode(srvStore)
+            vpnDependencies.add(modePreference)
 
-            clickable(
-                title = R.string.access_control_packages,
-                summary = R.string.access_control_packages_summary,
+            appsPreference = clickable(
+                title = R.string.cmod_apps,
+                icon = R.drawable.cmod_proxy,
             ) {
                 clicked {
                     requests.trySend(Request.StartAccessControlList)
                 }
             }
+            refreshAccessControl()
 
             if (running) {
                 vpn.enabled = false
@@ -143,12 +123,27 @@ class NetworkSettingsDesign(
             }
         }
 
-        binding.content.addView(screen.root)
+        body.addView(screen.root, -1, -2)
 
-        if (running) {
-            launch {
-                showToast(R.string.options_unavailable, ToastDuration.Indefinite)
-            }
-        }
     }
+
+    fun refreshAccessControl() {
+        modePreference.selected = accessControlStore.accessControlMode.ordinal
+        appsPreference.summary = context.getString(
+            R.string.cmod_apps_count,
+            accessControlStore.accessControlPackages.size,
+        )
+    }
+
 }
+
+internal fun PreferenceScreen.accessControlMode(store: ServiceStore) = selectableList(
+    value = store::accessControlMode,
+    values = AccessControlMode.values(),
+    valuesText = arrayOf(
+        R.string.allow_all_apps,
+        R.string.allow_selected_apps,
+        R.string.deny_selected_apps,
+    ),
+    title = R.string.access_control_mode,
+)

@@ -23,4 +23,8 @@ interface IClashManager {
     fun clearOverride(slot: Clash.OverrideSlot)
 
     fun setLogObserver(observer: ILogObserver?)
+
+    fun queryTrafficNow(): Long
+    fun queryStartedAt(): Long
+    fun queryConnections(details: Boolean): String
 }

@@ -1,0 +1,19 @@
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:importantForAutofill="noExcludeDescendants">
+        <TextView style="@style/CmodSiteLabel" android:labelFor="@id/site_label" android:text="@string/name" />
+        <EditText android:id="@+id/site_label" style="@style/CmodSiteInput"
+            android:hint="@string/cmod_site_example" android:maxLength="18"
+            android:inputType="textNoSuggestions" android:imeOptions="actionNext|flagNoPersonalizedLearning" />
+        <TextView android:id="@+id/name_error" style="@style/CmodSiteError" />
+        <TextView style="@style/CmodSiteLabel" android:labelFor="@id/site_host" android:text="@string/cmod_site_host" />
+        <EditText android:id="@+id/site_host" style="@style/CmodSiteInput"
+            android:hint="example.com" android:maxLength="90"
+            android:inputType="textUri|textNoSuggestions" android:imeOptions="actionDone|flagNoPersonalizedLearning" />
+        <TextView android:id="@+id/host_error" style="@style/CmodSiteError" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textSize="13sp" android:textColor="?attr/cmodMuted"
+            android:text="@string/cmod_site_advice" />
+    </LinearLayout>
+</layout>

@@ -5,33 +5,118 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.github.kr328.clash.common.constants.Intents
+import com.github.kr328.clash.BaseActivity.Event
 import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.design.MainDesign
+import com.github.kr328.clash.design.HomeSiteTester
+import com.github.kr328.clash.design.dialog.messageSheet
+import com.github.kr328.clash.design.dialog.proxyChoice
+import com.github.kr328.clash.design.store.ProxyBookmarks
 import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.update.CmfaUpdates
-import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
 import com.github.kr328.clash.util.withClash
 import com.github.kr328.clash.util.withProfile
-import com.github.kr328.clash.core.bridge.*
-import kotlinx.coroutines.Dispatchers
+import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.core.model.ConnectionList
+import com.github.kr328.clash.core.model.TunnelState
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.selects.select
-import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import com.github.kr328.clash.design.R as DesignR
 
-class MainActivity : BaseActivity<MainDesign>() {
+internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainTab.Home) {
+    private suspend fun addProfile(intent: Intent) {
+        val result = startActivityForResult(ActivityResultContracts.StartActivityForResult(), intent)
+        if (result.resultCode == android.app.Activity.RESULT_OK) navigate(MainTab.Profiles)
+    }
     private var updateDialog: AlertDialog? = null
+    private var connectionActionPending = false
+    private var connectionTimeout: Job? = null
+
+    private fun finishConnectionAction(design: MainDesign) {
+        connectionTimeout?.cancel()
+        connectionTimeout = null
+        connectionActionPending = false
+        design.setConnectionPending(false)
+    }
+
+    private fun toggleConnection(design: MainDesign) {
+        if (connectionActionPending) return
+        connectionActionPending = true
+        val wasRunning = clashRunning
+        design.setConnectionPending(true)
+        launch {
+            try {
+                val result = if (wasRunning) {
+                    stopClashService()
+                    StartResult.REQUESTED
+                } else {
+                    var notificationsAllowed = true
+                    val startResult = startFromTab(
+                        onAuthorization = { waitingForAuthorization ->
+                            design.setConnectionPending(true, waitingForAuthorization)
+                        },
+                        beforeStart = { notificationsAllowed = requestNotificationPermission() },
+                    )
+                    if (!notificationsAllowed && startResult != StartResult.AUTHORIZATION_CANCELLED) {
+                        design.showToast(DesignR.string.cmod_notification_permission_denied, ToastDuration.Long)
+                    }
+                    startResult
+                }
+                when (result) {
+                    StartResult.AUTHORIZATION_CANCELLED -> {
+                        finishConnectionAction(design)
+                        design.showToast(DesignR.string.cmod_vpn_authorization_cancelled, ToastDuration.Short)
+                    }
+                    StartResult.PROFILE_REQUIRED, StartResult.FAILED -> finishConnectionAction(design)
+                    StartResult.REQUESTED -> {
+                        connectionTimeout?.cancel()
+                        connectionTimeout = launch {
+                            delay(15_000)
+                            if (connectionActionPending && clashRunning == wasRunning) {
+                                finishConnectionAction(design)
+                                design.showToast(
+                                    if (wasRunning) DesignR.string.cmod_stop_timeout else DesignR.string.cmod_start_timeout,
+                                    ToastDuration.Long,
+                                )
+                            }
+                        }
+                    }
+                }
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                finishConnectionAction(design)
+                design.showToast(DesignR.string.unable_to_start_vpn, ToastDuration.Long)
+            }
+        }
+    }
+
+    private suspend fun requestNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(host, android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return true
+
+        return startActivityForResult(
+            ActivityResultContracts.RequestPermission(),
+            android.Manifest.permission.POST_NOTIFICATIONS,
+        )
+    }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
@@ -40,7 +125,7 @@ class MainActivity : BaseActivity<MainDesign>() {
         launch {
             val version = CmfaUpdates.check(uiStore) ?: return@launch
             if (!activityStarted || !hasWindowFocus() || isFinishing || updateDialog != null) return@launch
-            updateDialog = AlertDialog.Builder(this@MainActivity)
+            updateDialog = AlertDialog.Builder(host)
                 .setTitle(DesignR.string.cmfa_update_title)
                 .setMessage(getString(DesignR.string.cmfa_update_message, CmfaUpdates.BASELINE, version))
                 .setPositiveButton(android.R.string.ok) { _, _ -> uiStore.cmfaAcknowledged = version }
@@ -51,17 +136,21 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
+    override fun onStop() {
+        design?.clearConnections()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        connectionTimeout?.cancel()
         updateDialog?.dismiss()
         super.onDestroy()
     }
 
     override suspend fun main() {
-        val design = MainDesign(this)
+        val design = MainDesign(host) { clashRunning && uiStore.enableVpn }
 
         setContentDesign(design)
-
-        design.fetch()
 
         val ticker = ticker(TimeUnit.SECONDS.toMillis(1))
 
@@ -69,9 +158,13 @@ class MainActivity : BaseActivity<MainDesign>() {
             select<Unit> {
                 events.onReceive {
                     when (it) {
+                        Event.ActivityStop -> design.clearChart()
                         Event.ActivityStart,
                         Event.ServiceRecreated,
-                        Event.ClashStop, Event.ClashStart,
+                        Event.ClashStop, Event.ClashStart -> {
+                            finishConnectionAction(design)
+                            design.fetch()
+                        }
                         Event.ProfileLoaded, Event.ProfileChanged -> design.fetch()
                         else -> Unit
                     }
@@ -79,17 +172,11 @@ class MainActivity : BaseActivity<MainDesign>() {
                 design.requests.onReceive {
                     when (it) {
                         MainDesign.Request.ToggleStatus -> {
-                            if (clashRunning)
-                                stopClashService()
-                            else
-                                design.startClash()
+                            toggleConnection(design)
                         }
-                        MainDesign.Request.OpenProxy ->
-                            startActivity(ProxyActivity::class.intent)
+                        MainDesign.Request.OpenProxy -> design.chooseProxy()
                         MainDesign.Request.OpenProfiles ->
-                            startActivity(ProfilesActivity::class.intent)
-                        MainDesign.Request.OpenProviders ->
-                            startActivity(ProvidersActivity::class.intent)
+                            navigate(MainTab.Profiles)
                         MainDesign.Request.OpenLogs -> {
                             if (LogcatService.running) {
                                 startActivity(LogcatActivity::class.intent)
@@ -97,19 +184,15 @@ class MainActivity : BaseActivity<MainDesign>() {
                                 startActivity(LogsActivity::class.intent)
                             }
                         }
-                        MainDesign.Request.OpenSettings ->
-                            startActivity(SettingsActivity::class.intent)
-                        MainDesign.Request.OpenHelp ->
-                            startActivity(HelpActivity::class.intent)
-                        MainDesign.Request.OpenAbout -> {
-                            design.showAbout()
-                            launch {
-                                design.setAboutVersion(queryAppVersionName())
-                            }
-                        }
+                        MainDesign.Request.AddProfile -> addProfile(NewProfileActivity::class.intent)
+                        MainDesign.Request.OpenBackup -> addProfile(BackupRestoreActivity::class.intent)
+                        MainDesign.Request.Retry -> design.fetch()
+                        MainDesign.Request.RuleMode -> design.switchMode(TunnelState.Mode.Rule)
+                        MainDesign.Request.GlobalMode -> design.switchMode(TunnelState.Mode.Global)
+                        MainDesign.Request.DirectMode -> design.switchMode(TunnelState.Mode.Direct)
                     }
                 }
-                if (clashRunning) {
+                if (activityStarted && clashRunning && uiStore.showHomeTraffic) {
                     ticker.onReceive {
                         design.fetchTraffic()
                     }
@@ -118,89 +201,102 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
     }
 
+    private suspend fun MainDesign.switchMode(mode: TunnelState.Mode) {
+        if (!clashRunning) {
+            showToast(DesignR.string.cmod_mode_switch_offline, ToastDuration.Short)
+            return
+        }
+        withClash {
+            val session = queryOverride(Clash.OverrideSlot.Session)
+            session.mode = mode
+            patchOverride(Clash.OverrideSlot.Session, session)
+        }
+        HomeSiteTester.clear()
+        showToast(DesignR.string.mode_switch_tips, ToastDuration.Short)
+        fetch()
+    }
+
     private suspend fun MainDesign.fetch() {
-        setClashRunning(clashRunning)
-
-        val state = withClash {
-            queryTunnelState()
+        showLoading()
+        try {
+            setCapturing(LogcatService.running)
+            val running = clashRunning
+            val (state, profileState, startedAt) = coroutineScope {
+                val tunnel = async(Dispatchers.IO) {
+                    withClash { queryTunnelState() to if (running) queryStartedAt() else 0L }
+                }
+                val profile = async(Dispatchers.IO) {
+                    withProfile {
+                        val active = queryActive()
+                        active to if (active == null) queryAll().size else 0
+                    }
+                }
+                val tunnelResult = tunnel.await()
+                Triple(tunnelResult.first, profile.await(), tunnelResult.second)
+            }
+            setClashRunning(running, startedAt, uiStore.showHomeTraffic)
+            if (running && uiStore.showHomeTraffic) fetchTraffic()
+            setMode(state.mode)
+            val group = if (running) currentGroup(state.mode)?.second else null
+            setProfile(profileState.first, profileState.second)
+            setGroup(group, running && state.mode == TunnelState.Mode.Direct, running)
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            showLoadError()
         }
-        val providers = withClash {
-            queryProviders()
-        }
+    }
 
-        setMode(state.mode)
-        setHasProviders(providers.isNotEmpty())
+    private suspend fun currentGroup(mode: TunnelState.Mode) = withClash {
+        val names = if (mode == TunnelState.Mode.Direct) emptyList() else queryProxyGroupNames(false)
+        val name = if (mode == TunnelState.Mode.Global) names.firstOrNull { it == "GLOBAL" }
+            else names.firstOrNull { it == uiStore.proxyLastGroup } ?: names.firstOrNull()
+        name?.let { it to queryProxyGroup(it, uiStore.proxySort) }
+    }
 
-        withProfile {
-            setProfileName(queryActive()?.name)
+    private suspend fun MainDesign.chooseProxy() {
+        if (!clashRunning) return showToast(DesignR.string.cmod_choose_offline, ToastDuration.Short)
+        val title = getText(DesignR.string.cmod_choose_proxy)
+        val mode = withClash { queryTunnelState().mode }
+        if (mode == TunnelState.Mode.Direct) {
+            messageSheet(title, getText(DesignR.string.cmod_direct_note)).apply {
+                action(getText(DesignR.string.cmod_switch_rule)) { request(MainDesign.Request.RuleMode) }
+                show()
+            }
+            return
         }
+        val profile = withProfile { queryActive()?.uuid } ?: return
+        val (name, group) = currentGroup(mode) ?: return navigate(MainTab.Proxy)
+        if (group.type != "Selector" || group.proxies.isEmpty()) return navigate(MainTab.Proxy)
+        if (!activityStarted) return
+        proxyChoice(group) { picked ->
+            this@HomeScreen.launch {
+                if (!clashRunning || withProfile { queryActive()?.uuid } != profile) return@launch
+                val (chosen, changed) = withClash {
+                    val changed = queryProxyGroup(name, uiStore.proxySort).now != picked
+                    (patchSelector(name, picked) && queryProxyGroup(name, uiStore.proxySort).now == picked) to changed
+                }
+                if (chosen) {
+                    ProxyBookmarks(this@HomeScreen, profile.toString()).remember(picked)
+                    maybeTestSitesAfterNodeChange(changed)
+                }
+                else showToast(DesignR.string.cmod_switch_failed, ToastDuration.Short)
+                fetch()
+            }
+        }.show()
     }
 
     private suspend fun MainDesign.fetchTraffic() {
-        withClash {
-            setForwarded(queryTrafficTotal())
+        if (!activityStarted || !clashRunning) return
+        val details = showingConnections
+        val (total, now, snapshot) = withClash {
+            Triple(queryTrafficTotal(), queryTrafficNow(), ConnectionList.decode(queryConnections(details)))
         }
+        if (activityStarted && clashRunning) setForwarded(total, now, snapshot, details)
     }
 
-    private suspend fun MainDesign.startClash() {
-        val active = withProfile { queryActive() }
-
-        if (active == null || !active.imported) {
-            showToast(DesignR.string.no_profile_selected, ToastDuration.Long) {
-                setAction(DesignR.string.profiles) {
-                    startActivity(ProfilesActivity::class.intent)
-                }
-            }
-
-            return
-        }
-
-        val vpnRequest = startClashService()
-
-        try {
-            if (vpnRequest != null) {
-                val result = startActivityForResult(
-                    ActivityResultContracts.StartActivityForResult(),
-                    vpnRequest
-                )
-
-                if (result.resultCode == RESULT_OK)
-                    startClashService()
-            }
-        } catch (e: Exception) {
-            design?.showToast(DesignR.string.unable_to_start_vpn, ToastDuration.Long)
-        }
-    }
-
-    private suspend fun queryAppVersionName(): String {
-        return withContext(Dispatchers.IO) {
-            val latest = uiStore.cmfaLatest
-            buildString {
-                appendLine(BuildConfig.VERSION_NAME)
-                appendLine(Bridge.nativeCoreVersion().replace("_", "-"))
-                append(getString(DesignR.string.cmfa_base, CmfaUpdates.BASELINE, CmfaUpdates.REVISION))
-                if (latest.isNotEmpty()) {
-                    append("\n")
-                    append(getString(DesignR.string.cmfa_last_seen, latest))
-                }
-            }
-        }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val requestPermissionLauncher =
-                registerForActivityResult(RequestPermission()
-                ) { isGranted: Boolean ->
-                }
-            if (ContextCompat.checkSelfPermission(
-                    this,
-                    android.Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
+    override fun onCreate() {
+        super.onCreate()
         setupShortcuts()
     }
 
@@ -251,3 +347,5 @@ class MainActivity : BaseActivity<MainDesign>() {
         ShortcutManagerCompat.setDynamicShortcuts(this, listOf(toggle, start, stop))
     }
 }
+
+class MainActivity : TabActivity()

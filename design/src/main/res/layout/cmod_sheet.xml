@@ -1,0 +1,38 @@
+<layout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <View android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no" android:background="#60131631" />
+    <androidx.coordinatorlayout.widget.CoordinatorLayout android:id="@+id/host"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_gravity="center_horizontal" android:clickable="true"
+        android:background="@drawable/cmod_panel" android:paddingStart="20dp" android:paddingEnd="20dp"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
+        app:behavior_hideable="true" app:behavior_skipCollapsed="true">
+        <FrameLayout android:id="@+id/handle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:contentDescription="@string/close" android:focusable="true">
+            <View android:layout_width="36dp" android:layout_height="4dp" android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp" android:layout_marginBottom="5dp" android:background="@drawable/cmod_track" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+            android:layout_marginBottom="6dp" android:minHeight="48dp">
+            <ImageButton android:id="@+id/back" style="@style/CmodHeaderAction" android:layout_marginStart="-12dp"
+                android:padding="12dp" android:src="@drawable/ic_baseline_arrow_back" android:visibility="gone"
+                android:contentDescription="@string/cmod_back" />
+            <TextView android:id="@+id/heading" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:textColor="?attr/colorControlNormal" android:textSize="18sp"
+                android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
+            <TextView android:id="@+id/secondary" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:gravity="center" android:paddingHorizontal="10dp"
+                android:visibility="gone" android:textColor="?attr/colorPrimary" android:background="?attr/selectableItemBackground" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <TextView android:id="@+id/primary" style="@style/CmodPrimary" android:visibility="gone" />
+        <Space android:id="@+id/safe_bottom" android:layout_width="match_parent" android:layout_height="40dp" />
+    </LinearLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</FrameLayout>
+</layout>

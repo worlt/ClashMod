@@ -22,7 +22,10 @@ class MainApplication : Application() {
         super.onCreate()
 
         val processName = currentProcessName
-        GeoAssets.migrate(this)
+        // Migration hashes bundled assets and can touch several large files.
+        // Keep that disk work off the startup path. GeoAssetStore serializes it
+        // with service-side asset access through its file lock.
+        Thread({ GeoAssets.migrate(this) }, "clashmod-geo-migration").start()
 
         Log.d("Process $processName started")
 

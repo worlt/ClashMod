@@ -1,7 +1,8 @@
 package com.github.kr328.clash
 
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
+import com.github.kr328.clash.design.dialog.choiceSheet
+import com.github.kr328.clash.design.dialog.confirmDialog
 import com.github.kr328.clash.backup.BackupProfile
 import com.github.kr328.clash.backup.CvrBackupArchive
 import com.github.kr328.clash.backup.configurationDigest
@@ -28,7 +29,7 @@ import java.io.InputStream
 import java.util.UUID
 import kotlin.coroutines.resume
 
-class BackupRestoreActivity : BaseActivity<BackupRestoreDesign>() {
+class BackupRestoreActivity : SheetActivity<BackupRestoreDesign>(com.github.kr328.clash.design.R.string.backup_restore) {
     override suspend fun main() {
         val screen = BackupRestoreDesign(this)
         setContentDesign(screen)
@@ -147,14 +148,22 @@ class BackupRestoreActivity : BaseActivity<BackupRestoreDesign>() {
                     stagedFiles.map(File::getPath),
                 )
             }
-            design?.showToast("恢复完成，共导入 $count 个配置", ToastDuration.Long)
+            setResult(RESULT_OK)
+            val message = "恢复完成，共导入 $count 个配置"
+            if (callingActivity != null) {
+                android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
+            } else {
+                design?.showToast(message, ToastDuration.Long)
+            }
         } catch (_: RestoreCancelled) {
             return
         } catch (error: Exception) {
             design?.showExceptionToast(error)
+            return
         } finally {
-            withContext(Dispatchers.IO) { workDirectory.deleteRecursively() }
+            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workDirectory.deleteRecursively() }
         }
+        if (callingActivity != null) finish()
     }
 
     private suspend fun selectDuplicateNames(
@@ -171,8 +180,8 @@ class BackupRestoreActivity : BaseActivity<BackupRestoreDesign>() {
                 0 -> current.name
                 1 -> backup.name
                 else -> choose(
-                    "配置内容相同\n现有名称：${current.name}\n备份名称：${backup.name}",
-                    listOf("保留现有名称", "采用备份名称"),
+                    "配置内容相同",
+                    listOf("保留现有名称\n${current.name}", "采用备份名称\n${backup.name}"),
                 )?.let { if (it == 0) current.name else backup.name } ?: throw RestoreCancelled()
             }
             choices[current.uuid.toString()] = selectedName
@@ -182,37 +191,16 @@ class BackupRestoreActivity : BaseActivity<BackupRestoreDesign>() {
 
     private suspend fun choose(title: String, items: List<String>): Int? =
         suspendCancellableCoroutine { continuation ->
-            val dialog = AlertDialog.Builder(this)
-                .setTitle(title)
-                .setItems(items.toTypedArray()) { _, index ->
-                    if (continuation.isActive) continuation.resume(index)
-                }
-                .setOnCancelListener {
-                    if (continuation.isActive) continuation.resume(null)
-                }
-                .create()
+            val dialog = choiceSheet(title, items) { index ->
+                if (continuation.isActive) continuation.resume(index)
+            }
+            dialog.setOnDismissListener { if (continuation.isActive) continuation.resume(null) }
             continuation.invokeOnCancellation { dialog.dismiss() }
             dialog.show()
         }
 
-    private suspend fun confirm(title: String, message: String, positive: String): Boolean =
-        suspendCancellableCoroutine { continuation ->
-            val dialog = AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(positive) { _, _ ->
-                    if (continuation.isActive) continuation.resume(true)
-                }
-                .setNegativeButton("取消") { _, _ ->
-                    if (continuation.isActive) continuation.resume(false)
-                }
-                .setOnCancelListener {
-                    if (continuation.isActive) continuation.resume(false)
-                }
-                .create()
-            continuation.invokeOnCancellation { dialog.dismiss() }
-            dialog.show()
-        }
+    private suspend fun confirm(title: String, message: String, positive: String) =
+        confirmDialog(title, message, positive)
 
     private fun copyBounded(input: InputStream, target: File, maximum: Long) {
         target.outputStream().use { output ->

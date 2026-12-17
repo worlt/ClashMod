@@ -6,7 +6,9 @@ import android.view.View
 import com.github.kr328.clash.design.adapter.FileAdapter
 import com.github.kr328.clash.design.databinding.DesignFilesBinding
 import com.github.kr328.clash.design.databinding.DialogFilesMenuBinding
-import com.github.kr328.clash.design.dialog.AppBottomSheetDialog
+import com.github.kr328.clash.design.dialog.CmodSheet
+import com.github.kr328.clash.design.dialog.prompt
+import com.github.kr328.clash.design.dialog.scrollable
 import com.github.kr328.clash.design.dialog.requestModelTextInput
 import com.github.kr328.clash.design.model.File
 import com.github.kr328.clash.design.util.*
@@ -42,6 +44,7 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
         withContext(Dispatchers.Main) {
             adapter.swapDataSet(adapter::files, files)
             binding.currentInBaseDir = currentInBaseDir
+            binding.emptyDirectory = files.isEmpty()
         }
     }
 
@@ -62,20 +65,25 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
     init {
         binding.self = this
 
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.mainList.recyclerList.also {
-            it.applyLinearAdapter(context, adapter)
-            it.bindAppBarElevation(binding.activityBarLayout)
-        }
+        binding.mainList.applyLinearAdapter(context, adapter)
     }
 
     private fun requestOpen(file: File) {
         if (file.isDirectory) {
             requests.trySend(Request.OpenDirectory(file))
         } else {
-            requests.trySend(Request.OpenFile(file))
+            requestMore(file)
         }
+    }
+
+    fun requestExternal(dialog: Dialog, file: File) {
+        context.prompt(context.getText(R.string.cmod_external_view))
+            .setMessage(R.string.cmod_external_warning)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.cmod_external_view) { _, _ ->
+                dialog.dismiss()
+                requests.trySend(Request.OpenFile(file))
+            }.show()
     }
 
     fun requestRename(dialog: Dialog, file: File) {
@@ -97,19 +105,27 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
     }
 
     fun requestDelete(dialog: Dialog, file: File) {
-        requests.trySend(Request.DeleteFile(file))
-
-        dialog.dismiss()
+        context.prompt(context.getText(R.string.cmod_remove_file))
+            .setMessage(context.getString(R.string.cmod_delete_message, file.name))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                dialog.dismiss()
+                requests.trySend(Request.DeleteFile(file))
+            }.show()
     }
 
     fun requestNew() {
         requests.trySend(Request.ImportFile(null))
     }
 
-    private fun requestMore(file: File) {
-        val dialog = AppBottomSheetDialog(context)
+    fun showMainFile() {
+        adapter.files.firstOrNull { it.id.endsWith("/config.yaml") }?.let { requestMore(it) }
+    }
 
+    private fun requestMore(file: File) {
+        if (file.isDirectory && binding.currentInBaseDir) return requestOpen(file)
         val binding = DialogFilesMenuBinding.inflate(context.layoutInflater)
+        val dialog = CmodSheet(context, file.name, binding.root.scrollable())
 
         binding.master = this
         binding.self = dialog
@@ -117,7 +133,10 @@ class FilesDesign(context: Context) : Design<FilesDesign.Request>(context) {
         binding.currentInBase = this.binding.currentInBaseDir
         binding.configurationEditable = this.binding.configurationEditable
 
-        dialog.setContentView(binding.root)
+        dialog.panel.views.back.apply {
+            visibility = View.VISIBLE
+            setOnClickListener { dialog.dismiss() }
+        }
         dialog.show()
     }
 }

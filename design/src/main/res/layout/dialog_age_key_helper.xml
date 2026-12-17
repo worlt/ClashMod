@@ -34,33 +34,34 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingEnd="@dimen/dialog_button_margin">
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/dialog_button_margin">
 
                 <Button
                     android:id="@+id/generate_view"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_toStartOf="@id/copy_secret_key_view"
-                    android:minHeight="0dp"
-                    android:paddingTop="0dp"
-                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:maxLines="2"
+                    android:paddingHorizontal="4dp"
                     android:text="@string/age_key_generate" />
 
                 <Button
                     android:id="@+id/copy_secret_key_view"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_alignParentEnd="true"
-                    android:minHeight="0dp"
-                    android:paddingTop="0dp"
-                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:maxLines="2"
+                    android:paddingHorizontal="4dp"
                     android:text="@string/age_key_copy" />
-            </RelativeLayout>
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -84,34 +85,35 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingEnd="@dimen/dialog_button_margin"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/dialog_button_margin"
                 android:paddingBottom="@dimen/dialog_button_margin">
 
                 <Button
                     android:id="@+id/to_public_key_view"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_toStartOf="@id/copy_public_key_view"
-                    android:minHeight="0dp"
-                    android:paddingTop="0dp"
-                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:maxLines="2"
+                    android:paddingHorizontal="4dp"
                     android:text="@string/age_key_to_public" />
 
                 <Button
                     android:id="@+id/copy_public_key_view"
                     style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:layout_alignParentEnd="true"
-                    android:minHeight="0dp"
-                    android:paddingTop="0dp"
-                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:maxLines="2"
+                    android:paddingHorizontal="4dp"
                     android:text="@string/age_key_copy" />
-            </RelativeLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </layout>

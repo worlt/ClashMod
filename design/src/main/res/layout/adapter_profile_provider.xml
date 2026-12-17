@@ -4,41 +4,56 @@
         <variable
             name="provider"
             type="com.github.kr328.clash.design.model.ProfileProvider" />
+        <variable
+            name="external"
+            type="boolean" />
+        <variable
+            name="details"
+            type="android.view.View.OnClickListener" />
+        <import type="android.view.View" />
     </data>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
+        android:minHeight="68dp"
+        android:foreground="?attr/selectableItemBackground"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingVertical="@dimen/item_padding_vertical">
+        android:paddingHorizontal="8dp" android:paddingTop="8dp" android:paddingBottom="8dp">
 
-        <View
-            android:layout_width="@dimen/item_header_component_size"
-            android:layout_height="@dimen/item_header_component_size"
-            android:layout_marginHorizontal="@dimen/item_header_margin"
-            android:background="@{provider.icon}" />
+        <ImageView android:id="@+id/symbol" android:layout_width="24dp" android:layout_height="24dp"
+             android:src="@{provider.icon}"
+            android:importantForAccessibility="no" android:layout_marginEnd="12dp" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@{provider.name}"
+                android:maxLines="2" android:ellipsize="end"
+                android:textSize="15sp" android:text="@{provider.name}"
                 android:textAppearance="@style/TextAppearance.MaterialComponents.Body1" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/item_text_margin"
-                android:text="@{provider.summary}"
+                android:maxLines="2" android:ellipsize="end"
+                android:id="@+id/summary" android:text="@{provider.summary}" android:textSize="13sp" android:textColor="?attr/cmodMuted"
                 android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
         </LinearLayout>
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/cmod_next"
+            android:tint="?attr/cmodMuted" android:importantForAccessibility="no"
+            android:visibility="@{external ? View.GONE : View.VISIBLE}" />
+        <ImageButton android:layout_width="48dp" android:layout_height="48dp" android:padding="14dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/cmod_help"
+            android:tint="?attr/cmodMuted" android:contentDescription="@string/cmod_provider_details"
+            android:visibility="@{external ? View.VISIBLE : View.GONE}" android:onClick="@{details}" />
     </LinearLayout>
 </layout>

@@ -76,7 +76,6 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/external_control_activity"
-            android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -119,11 +118,13 @@
             android:label="@string/profiles" />
         <activity
             android:name=".NewProfileActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/create_profile" />
         <activity
             android:name=".PropertiesActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/profile" />
@@ -134,6 +135,7 @@
             android:label="@string/proxy" />
         <activity
             android:name=".ProvidersActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/providers" />
@@ -154,41 +156,49 @@
             android:label="@string/settings" />
         <activity
             android:name=".BackupRestoreActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/backup_restore" />
         <activity
             android:name=".NetworkSettingsActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/network" />
         <activity
             android:name=".AppSettingsActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/app" />
         <activity
             android:name=".OverrideSettingsActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/override" />
         <activity
             android:name=".MetaFeatureSettingsActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/meta_features" />
         <activity
             android:name=".AccessControlActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/access_control_packages" />
         <activity
             android:name=".HelpActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/help" />
         <activity
             android:name=".FilesActivity"
+            android:theme="@style/CmodSheetActivity"
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/files" />

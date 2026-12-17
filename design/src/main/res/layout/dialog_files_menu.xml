@@ -23,40 +23,68 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-        <com.github.kr328.clash.design.view.LargeActionLabel
+        android:layout_height="wrap_content"
+        android:orientation="vertical" android:divider="@drawable/cmod_line" android:showDividers="middle">
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="14dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@{file.name}"
+                android:maxLines="2"
+                android:ellipsize="middle"
+                android:textStyle="bold"
+                android:textSize="16sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text='@{file.directory ? @string/cmod_file_directory : @string/cmod_file_size + " · " + file.size + " B"}'
+                android:textColor="?attr/cmodMuted"
+                android:textSize="13sp" />
+        </LinearLayout>
+        <com.github.kr328.clash.design.view.ActionLabel
+            style="@style/CmodMenuRow"
+            android:onClick="@{() -> master.requestExternal(self, file)}"
+            android:visibility="@{!file.isDirectory &amp;&amp; file.size > 0 ? View.VISIBLE : View.GONE}"
+            app:icon="@drawable/cmod_file"
+            app:text="@string/cmod_external_view" />
+        <com.github.kr328.clash.design.view.ActionLabel
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:onClick="@{() -> master.requestImport(self, file)}"
-            android:padding="@dimen/bottom_sheet_menu_items_padding"
+            style="@style/CmodMenuRow"
             android:visibility="@{!file.isDirectory &amp;&amp; (!currentInBase || configurationEditable) ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_get_app"
             app:text="@string/import_" />
 
-        <com.github.kr328.clash.design.view.LargeActionLabel
+        <com.github.kr328.clash.design.view.ActionLabel
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:onClick="@{() -> master.requestExport(self, file)}"
-            android:padding="@dimen/bottom_sheet_menu_items_padding"
+            style="@style/CmodMenuRow"
             android:visibility="@{!file.isDirectory &amp;&amp; file.size > 0 ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_publish"
             app:text="@string/export" />
 
-        <com.github.kr328.clash.design.view.LargeActionLabel
+        <com.github.kr328.clash.design.view.ActionLabel
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:onClick="@{() -> master.requestRename(self, file)}"
-            android:padding="@dimen/bottom_sheet_menu_items_padding"
+            style="@style/CmodMenuRow"
             android:visibility="@{!currentInBase ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_baseline_edit"
             app:text="@string/rename" />
 
-        <com.github.kr328.clash.design.view.LargeActionLabel
+        <com.github.kr328.clash.design.view.ActionLabel
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:onClick="@{() -> master.requestDelete(self, file)}"
-            android:padding="@dimen/bottom_sheet_menu_items_padding"
+            style="@style/CmodMenuRow"
             android:theme="@style/ThemeOverlay.ControlColorError"
             android:visibility="@{!currentInBase ? View.VISIBLE : View.GONE}"
             app:icon="@drawable/ic_outline_delete"

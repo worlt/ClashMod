@@ -2,17 +2,14 @@
 
 package com.github.kr328.clash
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import com.github.kr328.clash.common.util.grantPermissions
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.common.util.uuid
 import com.github.kr328.clash.design.FilesDesign
+import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.util.showExceptionToast
 import com.github.kr328.clash.remote.FilesClient
 import com.github.kr328.clash.service.model.Profile
@@ -23,7 +20,11 @@ import kotlinx.coroutines.selects.select
 import java.util.*
 import java.util.concurrent.TimeUnit
 
-class FilesActivity : BaseActivity<FilesDesign>() {
+class FilesActivity : SheetActivity<FilesDesign>(R.string.browse_files) {
+    companion object {
+        const val EXTRA_MAIN_FILE = "main_file"
+    }
+
     override suspend fun main() {
         val uuid = intent.uuid ?: return finish()
         val profile = withProfile { queryByUUID(uuid) } ?: return finish()
@@ -33,10 +34,17 @@ class FilesActivity : BaseActivity<FilesDesign>() {
         val client = FilesClient(this)
         val stack = Stack<String>()
 
-        design.configurationEditable = profile.type != Profile.Type.Url
+        design.configurationEditable = profile.type == Profile.Type.File
         design.fetch(client, stack, root)
 
         setContentDesign(design)
+        panel?.views?.back?.apply {
+            visibility = android.view.View.VISIBLE
+            setOnClickListener { onBackPressed() }
+        }
+        if (design.configurationEditable && intent.getBooleanExtra(EXTRA_MAIN_FILE, false)) {
+            design.showMainFile()
+        }
 
         val ticker = ticker(TimeUnit.MINUTES.toMillis(1))
 
@@ -69,16 +77,22 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                                     Intent(Intent.ACTION_VIEW).setDataAndType(
                                         client.buildDocumentUri(it.file.id),
                                         "text/plain"
-                                    ).grantPermissions()
+                                    ).grantPermissions(write = false)
                                 )
                             }
                             is FilesDesign.Request.DeleteFile -> {
                                 client.deleteDocument(it.file.id)
+                                setResult(RESULT_OK)
                             }
                             is FilesDesign.Request.RenameFile -> {
                                 val newName = design.requestFileName(it.file.name)
 
-                                client.renameDocument(it.file.id, newName)
+                                if (newName != it.file.name) {
+                                    checkNotNull(client.renameDocument(it.file.id, newName)) {
+                                        getString(com.github.kr328.clash.service.R.string.rename_failed)
+                                    }
+                                    setResult(RESULT_OK)
+                                }
                             }
                             is FilesDesign.Request.ImportFile -> {
                                 val uri: Uri? = startActivityForResult(
@@ -94,6 +108,7 @@ class FilesActivity : BaseActivity<FilesDesign>() {
                                     } else {
                                         client.copyDocument(it.file!!.id, uri)
                                     }
+                                    setResult(RESULT_OK)
                                 }
                             }
                             is FilesDesign.Request.ExportFile -> {
@@ -132,11 +147,17 @@ class FilesActivity : BaseActivity<FilesDesign>() {
             val list = client.list(documentId)
             val config = list.firstOrNull { it.id.endsWith("config.yaml") }
 
-            if (config == null || config.size > 0) list else listOf(config)
+            when {
+                config == null -> list
+                config.size == 0L -> listOf(config)
+                else -> listOf(config) + (list - config)
+            }
         } else {
             client.list(documentId)
         }
 
         swapFiles(files, stack.empty())
+        panel?.views?.heading?.text = stack.lastOrNull()?.substringAfterLast('/')
+            ?: getText(R.string.browse_files)
     }
 }

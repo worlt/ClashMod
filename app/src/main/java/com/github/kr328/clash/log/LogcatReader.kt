@@ -20,24 +20,20 @@ class LogcatReader(context: Context, file: LogFile) : AutoCloseable {
         return reader.lineSequence()
             .map { it.trim() }
             .filter { !it.startsWith("#") }
-            .map { it.split(":", limit = 3) }
             .map {
-                val time = it[0].toLongOrNull()?.let { Date(it) } ?: lastTime
-                val logMessage = if (it[0].toLongOrNull() != null) {
-                    LogMessage(
-                        time = time,
-                        level = LogMessage.Level.valueOf(it[1]),
-                        message = it[2]
-                    )
+                val fields = it.split(":", limit = 3)
+                val timestamp = fields.getOrNull(0)?.toLongOrNull()
+                val time = timestamp?.let(::Date) ?: lastTime
+                val level = fields.getOrNull(1)
+                    ?.let { value -> runCatching { LogMessage.Level.valueOf(value) }.getOrNull() }
+                val message = if (timestamp != null && level != null && fields.size == 3) {
+                    fields[2]
                 } else {
-                    LogMessage(
-                        time = time,
-                        level = LogMessage.Level.Warning, // or any default level
-                        message = it.joinToString(":")
-                    )
+                    // Keep readable legacy or damaged lines instead of rejecting the whole file.
+                    fields.joinToString(":")
                 }
                 lastTime = time
-                logMessage
+                LogMessage(level ?: LogMessage.Level.Warning, message, time)
             }
             .toList()
     }

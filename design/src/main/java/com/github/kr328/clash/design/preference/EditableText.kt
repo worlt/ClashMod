@@ -24,6 +24,7 @@ fun <T> PreferenceScreen.editableText(
     @StringRes empty: Int? = null,
     configure: EditableTextPreference.() -> Unit = {},
 ): EditableTextPreference {
+    val sensitive = title == R.string.secret
     val impl = object : EditableTextPreference, ClickablePreference by clickable(title, icon) {
         override var placeholder: CharSequence? = null
         override var empty: CharSequence? = null
@@ -39,7 +40,7 @@ fun <T> PreferenceScreen.editableText(
                         this.summary = this.empty
                     }
                     else -> {
-                        this.summary = value
+                        this.summary = if (sensitive) context.getText(R.string.cmod_key_set) else value
                     }
                 }
             }

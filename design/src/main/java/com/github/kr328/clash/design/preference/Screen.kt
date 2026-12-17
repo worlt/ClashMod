@@ -11,6 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 interface PreferenceScreen : CoroutineScope {
     val context: Context
     val root: ViewGroup
+    val groups: MutableMap<Int, LinearLayout>
+    var section: LinearLayout?
 }
 
 fun CoroutineScope.preferenceScreen(
@@ -22,6 +24,8 @@ fun CoroutineScope.preferenceScreen(
     }
 
     val impl = object : PreferenceScreen, CoroutineScope by this {
+        override val groups = linkedMapOf<Int, LinearLayout>()
+        override var section: LinearLayout? = null
         override val context: Context
             get() = context
         override val root: ViewGroup
@@ -34,5 +38,11 @@ fun CoroutineScope.preferenceScreen(
 }
 
 fun PreferenceScreen.addElement(preference: Preference) {
-    root.addView(preference.view, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    val container = section ?: root
+    if (container.childCount > 0 && (section != null || preference is SwitchPreference)) {
+        container.addView(android.view.View(context).apply {
+            setBackgroundResource(com.github.kr328.clash.design.R.drawable.cmod_line)
+        }, MATCH_PARENT, 1)
+    }
+    container.addView(preference.view, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 }

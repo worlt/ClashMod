@@ -22,6 +22,11 @@ class ClashManager(private val context: Context) : IClashManager,
         return Clash.queryTunnelState()
     }
 
+    override fun queryTrafficNow(): Long = Clash.queryTrafficNow()
+    override fun queryStartedAt(): Long = StatusProvider.startedAt
+
+    override fun queryConnections(details: Boolean): String = Clash.queryConnections(details)
+
     override fun queryTrafficTotal(): Long {
         return Clash.queryTrafficTotal()
     }

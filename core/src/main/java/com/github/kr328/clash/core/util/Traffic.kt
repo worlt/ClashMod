@@ -2,53 +2,23 @@ package com.github.kr328.clash.core.util
 
 import com.github.kr328.clash.core.model.Traffic
 
-fun Traffic.trafficUpload(): String {
-    return trafficString(scaleTraffic(this ushr 32))
-}
+fun Traffic.trafficUpload(): String = trafficString(uploadBytes())
+fun Traffic.trafficDownload(): String = trafficString(downloadBytes())
+fun Traffic.trafficTotal(): String = trafficString(uploadBytes() + downloadBytes())
 
-fun Traffic.trafficDownload(): String {
-    return trafficString(scaleTraffic(this and 0xFFFFFFFF))
-}
+// The native bridge packs raw bytes below 1 KiB, then hundredths of each larger unit.
+fun Traffic.uploadBytes() = unpackBytes(this ushr 32)
+fun Traffic.downloadBytes() = unpackBytes(this and 0xFFFFFFFF)
 
-fun Traffic.trafficTotal(): String {
-    val upload = scaleTraffic(this ushr 32)
-    val download = scaleTraffic(this and 0xFFFFFFFF)
-
-    return trafficString(upload + download)
-}
-
-private fun trafficString(scaled: Long): String {
-    return when {
-        scaled > 1024 * 1024 * 1024 * 100L -> {
-            val data = scaled / 1024 / 1024 / 1024
-
-            String.format("%.2f GiB", data.toFloat() / 100)
-        }
-        scaled > 1024 * 1024 * 100L -> {
-            val data = scaled / 1024 / 1024
-
-            String.format("%.2f MiB", data.toFloat() / 100)
-        }
-        scaled > 1024 * 100L -> {
-            val data = scaled / 1024
-
-            String.format("%.2f KiB", data.toFloat() / 100)
-        }
-        else -> {
-            "$scaled Bytes"
-        }
-    }
-}
-
-private fun scaleTraffic(value: Long): Long {
-    val type = (value ushr 30) and 0x3
+private fun unpackBytes(value: Long): Long {
+    val unit = (value ushr 30).toInt()
     val data = value and 0x3FFFFFFF
+    return if (unit == 0) data else (data shl (10 * unit)) / 100
+}
 
-    return when (type) {
-        0L -> data
-        1L -> data * 1024
-        2L -> data * 1024 * 1024
-        3L -> data * 1024 * 1024 * 1024
-        else -> throw IllegalArgumentException("invalid value type")
-    }
+private fun trafficString(bytes: Long): String = when {
+    bytes >= 1L shl 30 -> String.format("%.2f GiB", bytes.toDouble() / (1L shl 30))
+    bytes >= 1L shl 20 -> String.format("%.2f MiB", bytes.toDouble() / (1L shl 20))
+    bytes >= 1024 -> String.format("%.2f KiB", bytes.toDouble() / 1024)
+    else -> "$bytes Bytes"
 }

@@ -1,31 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
     <data>
         <variable
             name="self"
             type="com.github.kr328.clash.design.NewProfileDesign" />
     </data>
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:paddingStart="@{self.surface.insets.start}"
-        android:paddingEnd="@{self.surface.insets.end}">
-
-        <include
-            android:id="@+id/main_list"
-            layout="@layout/common_recycler_list"
-            app:insets="@{self.surface.insets}" />
-
-        <com.github.kr328.clash.design.view.ActivityBarLayout
-            android:id="@+id/activity_bar_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="@{self.surface.insets.top}"
-            android:paddingEnd="@dimen/item_tailing_margin">
-
-            <include layout="@layout/common_activity_bar" />
-        </com.github.kr328.clash.design.view.ActivityBarLayout>
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+            android:paddingBottom="8dp">
+            <TextView style="@style/CmodSettingsHeading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="@string/cmod_import_methods" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/cmod_card"
+                android:paddingHorizontal="10dp" android:clipToOutline="true">
+                <com.github.kr328.clash.design.view.AppRecyclerView android:id="@+id/main_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+            <TextView android:id="@+id/compatible_heading" style="@style/CmodSettingsHeading"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:text="@string/cmod_compatible_apps"
+                android:visibility="gone" />
+            <LinearLayout android:id="@+id/compatible_group" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:background="@drawable/cmod_card" android:paddingHorizontal="10dp"
+                android:clipToOutline="true" android:visibility="gone">
+                <com.github.kr328.clash.design.view.AppRecyclerView android:id="@+id/external_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+            <TextView style="@style/CmodRow" android:layout_marginTop="12dp"
+                android:background="@drawable/cmod_field" android:padding="12dp"
+                android:textSize="13sp" android:lineSpacingExtra="4dp"
+                android:textColor="?attr/cmodMuted" android:text="@string/cmod_provider_note" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </layout>

@@ -1,14 +1,19 @@
 package com.github.kr328.clash.design
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
+import com.github.kr328.clash.design.dialog.scrollable
+import com.github.kr328.clash.design.dialog.sheetList
+import com.github.kr328.clash.design.dialog.confirmDialog
 import android.view.View
 import androidx.core.content.getSystemService
 import androidx.core.widget.doOnTextChanged
 import com.github.kr328.clash.core.Clash
 import com.github.kr328.clash.core.model.ConfigurationOverride
-import com.github.kr328.clash.design.databinding.DesignSettingsMetaFeatureBinding
 import com.github.kr328.clash.design.databinding.DialogAgeKeyHelperBinding
 import com.github.kr328.clash.design.preference.*
 import com.github.kr328.clash.design.ui.ToastDuration
@@ -16,50 +21,36 @@ import com.github.kr328.clash.design.util.*
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
+
+internal fun ageKeyClip(value: String, secret: Boolean): ClipData {
+    val label = if (secret) "age_secret_key" else "age_public_key"
+    return ClipData.newPlainText(label, value).apply {
+        if (secret && Build.VERSION.SDK_INT >= 33) {
+            description.extras = PersistableBundle().apply {
+                putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+    }
+}
 
 class MetaFeatureSettingsDesign(
     context: Context,
-    configuration: ConfigurationOverride
+    configuration: ConfigurationOverride,
+    geoOnly: Boolean = false
 ) : Design<MetaFeatureSettingsDesign.Request>(context) {
     enum class Request {
         ResetOverride, ImportGeoIp, ImportGeoSite, ImportCountry, ImportASN
     }
 
-    private val binding = DesignSettingsMetaFeatureBinding
-        .inflate(context.layoutInflater, context.root, false)
+    private val body = context.sheetList()
+    override val root = body.scrollable()
 
-    override val root: View
-        get() = binding.root
-
-    suspend fun requestResetConfirm(): Boolean {
-        return suspendCancellableCoroutine { ctx ->
-            val dialog = MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.reset_override_settings)
-                .setMessage(R.string.reset_override_settings_message)
-                .setPositiveButton(R.string.ok) { _, _ -> ctx.resume(true) }
-                .setNegativeButton(R.string.cancel) { _, _ -> }
-                .show()
-
-            dialog.setOnDismissListener {
-                if (!ctx.isCompleted)
-                    ctx.resume(false)
-            }
-
-            ctx.invokeOnCancellation {
-                dialog.dismiss()
-            }
-        }
-    }
+    suspend fun requestResetConfirm() = context.confirmDialog(
+        context.getText(R.string.reset_override_settings),
+        context.getText(R.string.reset_override_settings_message), context.getText(R.string.cmod_reset_action)
+    )
 
     init {
-        binding.self = this
-
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.scrollRoot.bindAppBarElevation(binding.activityBarLayout)
-
         val booleanValues: Array<Boolean?> = arrayOf(
             null,
             true,
@@ -72,27 +63,7 @@ class MetaFeatureSettingsDesign(
         )
 
         val screen = preferenceScreen(context) {
-            category(R.string.age_key_category)
-
-            clickable(
-                title = R.string.age_key_type_x25519,
-                summary = R.string.age_key_generate_summary,
-            ) {
-                clicked {
-                    requestAgeKeyHelper(hybrid = false)
-                }
-            }
-
-            clickable(
-                title = R.string.age_key_type_hybrid,
-                summary = R.string.age_key_generate_summary,
-            ) {
-                clicked {
-                    requestAgeKeyHelper(hybrid = true)
-                }
-            }
-
-            category(R.string.settings)
+            section(R.string.cmod_core)
 
             selectableList(
                 value = configuration::unifiedDelay,
@@ -134,7 +105,7 @@ class MetaFeatureSettingsDesign(
 
             }
 
-            category(R.string.sniffer_setting)
+            section(R.string.cmod_sniff)
 
             val snifferDependencies: MutableList<Preference> = mutableListOf()
 
@@ -304,11 +275,11 @@ class MetaFeatureSettingsDesign(
             )
             */
 
-            category(R.string.geox_files)
+            section(R.string.cmod_geo)
 
             clickable (
                 title = R.string.import_geoip_file,
-                summary = R.string.press_to_import,
+                summary = R.string.import_,
             ){
                 clicked {
                     requests.trySend(Request.ImportGeoIp)
@@ -317,7 +288,7 @@ class MetaFeatureSettingsDesign(
 
             clickable (
                 title = R.string.import_geosite_file,
-                summary = R.string.press_to_import,
+                summary = R.string.import_,
             ){
                 clicked {
                     requests.trySend(Request.ImportGeoSite)
@@ -326,7 +297,7 @@ class MetaFeatureSettingsDesign(
 
             clickable (
                 title = R.string.import_country_file,
-                summary = R.string.press_to_import,
+                summary = R.string.import_,
             ){
                 clicked {
                     requests.trySend(Request.ImportCountry)
@@ -335,15 +306,40 @@ class MetaFeatureSettingsDesign(
             
             clickable (
                 title = R.string.import_asn_file,
-                summary = R.string.press_to_import,
+                summary = R.string.import_,
             ){
                 clicked {
                     requests.trySend(Request.ImportASN)
                 }
             }
+
+            section(R.string.cmod_age)
+
+            clickable(
+                title = R.string.age_key_type_x25519,
+                summary = R.string.age_key_generate_summary,
+            ) {
+                clicked {
+                    requestAgeKeyHelper(hybrid = false)
+                }
+            }
+
+            clickable(
+                title = R.string.age_key_type_hybrid,
+                summary = R.string.age_key_generate_summary,
+            ) {
+                clicked {
+                    requestAgeKeyHelper(hybrid = true)
+                }
+            }
         }
 
-        binding.content.addView(screen.root)
+        if (geoOnly) {
+            body.addView(screen.groups.getValue(R.string.cmod_geo), -1, -2)
+        } else {
+            screen.sectionMenu(R.string.cmod_core, R.string.cmod_sniff, R.string.cmod_geo, R.string.cmod_age, reset = ::requestClear)
+            body.addView(screen.root, -1, -2)
+        }
     }
 
     private fun requestAgeKeyHelper(hybrid: Boolean) {
@@ -355,11 +351,11 @@ class MetaFeatureSettingsDesign(
                 .setView(binding.root)
                 .create()
 
-            fun copy(label: String, value: String) {
+            fun copy(value: String, secret: Boolean) {
                 if (value.isBlank())
                     return
 
-                val data = ClipData.newPlainText(label, value)
+                val data = ageKeyClip(value, secret)
                 context.getSystemService<ClipboardManager>()?.setPrimaryClip(data)
 
                 launch { showToast(R.string.copied, ToastDuration.Short) }
@@ -403,11 +399,11 @@ class MetaFeatureSettingsDesign(
                 }
 
                 binding.copySecretKeyView.setOnClickListener {
-                    copy("age_secret_key", binding.secretKeyView.text?.toString() ?: "")
+                    copy(binding.secretKeyView.text?.toString().orEmpty(), secret = true)
                 }
 
                 binding.copyPublicKeyView.setOnClickListener {
-                    copy("age_public_key", binding.publicKeyView.text?.toString() ?: "")
+                    copy(binding.publicKeyView.text?.toString().orEmpty(), secret = false)
                 }
             }
 

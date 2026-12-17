@@ -4,8 +4,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/dialog_padding"
-        android:paddingTop="@dimen/dialog_padding"
+        android:paddingHorizontal="0dp"
+        android:paddingTop="8dp"
         android:paddingBottom="@dimen/dialog_button_margin">
 
         <com.google.android.material.textfield.TextInputLayout
@@ -13,7 +13,8 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:errorEnabled="true">
+            app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp" app:errorEnabled="true">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/text_field"

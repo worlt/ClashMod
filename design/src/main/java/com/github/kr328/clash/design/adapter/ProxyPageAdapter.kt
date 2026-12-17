@@ -3,22 +3,17 @@ package com.github.kr328.clash.design.adapter
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.github.kr328.clash.core.model.Proxy
-import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.component.ProxyPageFactory
 import com.github.kr328.clash.design.component.ProxyViewConfig
 import com.github.kr328.clash.design.component.ProxyViewState
 import com.github.kr328.clash.design.model.ProxyPageState
 import com.github.kr328.clash.design.model.ProxyState
-import com.github.kr328.clash.design.ui.Surface
-import com.github.kr328.clash.design.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class ProxyPageAdapter(
-    private val surface: Surface,
     private val config: ProxyViewConfig,
-    private val adapters: List<ProxyAdapter>,
-    private val stateChanged: (Int) -> Unit,
+    val adapters: List<ProxyAdapter>,
 ) : RecyclerView.Adapter<ProxyPageFactory.Holder>() {
     private val factory = ProxyPageFactory(config)
     private var parent: RecyclerView? = null
@@ -43,48 +38,38 @@ class ProxyPageAdapter(
         withContext(Dispatchers.Main) {
             adapters[position].apply {
                 this.selectable = selectable
-                this.swapDataSet(this::states, states, false)
+                source = states
+                filter()
             }
 
             requestRedrawVisible()
         }
     }
 
+    fun locate(position: Int) {
+        val index = adapters[position].selectedIndex()
+        if (index < 0) return
+        val page = parent?.findViewHolderForAdapterPosition(position) as? ProxyPageFactory.Holder ?: return
+        page.recyclerView.scrollToPosition(index)
+    }
+
     fun requestRedrawVisible() {
-        factory.fromRoot(parent?.firstVisibleView ?: return)
-            .recyclerView.invalidateChildren()
+        val pages = parent ?: return
+        for (page in 0 until pages.childCount) {
+            val list = factory.fromRoot(pages.getChildAt(page)).recyclerView
+            for (index in 0 until list.childCount) {
+                val holder = list.getChildViewHolder(list.getChildAt(index)) as? ProxyAdapter.Holder
+                holder?.view?.invalidate()
+            }
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProxyPageFactory.Holder {
-        val holder = factory.newInstance()
-
-        val toolbarHeight = config.context.getPixels(R.dimen.toolbar_height)
-        val tabHeight = config.context.getPixels(R.dimen.tab_layout_height)
-
-        holder.recyclerView.bindInsets(surface, toolbarHeight + tabHeight)
-        holder.recyclerView.addScrolledToBottomObserver { view, bottom ->
-            val position = view.position
-            val state = states[position]
-
-            if (state.bottom != bottom) {
-                state.bottom = bottom
-
-                stateChanged(position)
-            }
-        }
-
-        return holder
+        return factory.newInstance()
     }
 
     override fun onBindViewHolder(holder: ProxyPageFactory.Holder, position: Int) {
-        val adapter = adapters[position]
-
-        states[position].bottom = false
-
-        holder.recyclerView.apply {
-            this.position = position
-            this.swapAdapter(adapter, false)
-        }
+        holder.recyclerView.swapAdapter(adapters[position], false)
     }
 
     override fun getItemCount(): Int {
@@ -100,13 +85,4 @@ class ProxyPageAdapter(
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         this.parent = null
     }
-
-
-    private var RecyclerView.position: Int
-        get() {
-            return tag as? Int ?: -1
-        }
-        set(value) {
-            tag = value
-        }
 }

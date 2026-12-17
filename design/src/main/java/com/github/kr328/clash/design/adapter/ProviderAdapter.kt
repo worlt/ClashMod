@@ -7,7 +7,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.github.kr328.clash.core.model.Provider
 import com.github.kr328.clash.design.databinding.AdapterProviderBinding
 import com.github.kr328.clash.design.model.ProviderState
-import com.github.kr328.clash.design.ui.ObservableCurrentTime
+import com.github.kr328.clash.design.R
+import com.github.kr328.clash.design.util.elapsedIntervalString
+import com.github.kr328.clash.design.util.type
 import com.github.kr328.clash.design.util.layoutInflater
 
 class ProviderAdapter(
@@ -17,59 +19,54 @@ class ProviderAdapter(
 ) : RecyclerView.Adapter<ProviderAdapter.Holder>() {
     class Holder(val binding: AdapterProviderBinding) : RecyclerView.ViewHolder(binding.root)
 
-    private val currentTime = ObservableCurrentTime()
+    private val states = providers.map(::ProviderState)
+    val canUpdate get() = states.any { it.canUpdate }
 
-    val states = providers.map { ProviderState(it, it.updatedAt, false) }
+    fun updateElapsed() = notifyItemRangeChanged(0, itemCount)
 
-    fun updateElapsed() {
-        currentTime.update()
+    fun updateAll() = states.indices.forEach(::update)
+
+    private fun update(index: Int) {
+        val state = states[index]
+        if (!state.canUpdate) return
+        state.updating = true
+        state.failed = false
+        notifyItemChanged(index)
+        requestUpdate(index, state.provider)
     }
 
-    fun notifyUpdated(index: Int) {
-        states[index].apply {
-            updating = false
-        }
-
+    fun complete(index: Int, success: Boolean) {
+        val state = states[index]
+        state.updating = false
+        state.failed = !success
+        if (success) state.updatedAt = System.currentTimeMillis()
         notifyItemChanged(index)
     }
 
-    fun notifyChanged(index: Int) {
-        states[index].apply {
-            updating = false
-            updatedAt = System.currentTimeMillis()
-        }
-
-        notifyItemChanged(index)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        return Holder(
-            AdapterProviderBinding
-                .inflate(context.layoutInflater, parent, false)
-                .also { it.currentTime = currentTime }
-        )
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
+        Holder(AdapterProviderBinding.inflate(context.layoutInflater, parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val state = states[position]
-
-        holder.binding.provider = state.provider
-        holder.binding.state = state
-        if (state.provider.vehicleType == Provider.VehicleType.Inline) {
-            holder.binding.endView.visibility = View.GONE
-            holder.binding.elapsedView.visibility = View.GONE
-            holder.binding.divider.visibility = View.GONE
-        } else {
-            holder.binding.endView.visibility = View.VISIBLE
-            holder.binding.elapsedView.visibility = View.VISIBLE
-            holder.binding.update = View.OnClickListener {
-                state.updating = true
-                requestUpdate(position, state.provider)
+        val elapsed = System.currentTimeMillis() - state.updatedAt
+        with(holder.binding) {
+            name.text = state.provider.name
+            kind.text = state.provider.type(context)
+            refresh.visibility = if (state.inline) View.GONE else View.VISIBLE
+            errorNote.visibility = if (state.failed) View.VISIBLE else View.GONE
+            elapsedView.text = when {
+                state.inline -> context.getText(R.string.cmod_inline_provider)
+                state.updating -> context.getText(R.string.cmod_provider_busy)
+                state.updatedAt <= 0 -> context.getText(R.string.update)
+                elapsed < 60_000 -> context.getText(R.string.cmod_provider_just)
+                else -> elapsed.elapsedIntervalString(context)
             }
+            root.setOnClickListener { update(position) }
+            root.isEnabled = state.canUpdate
+            root.isClickable = state.canUpdate
+            root.isFocusable = state.canUpdate
         }
     }
 
-    override fun getItemCount(): Int {
-        return states.size
-    }
+    override fun getItemCount(): Int = states.size
 }

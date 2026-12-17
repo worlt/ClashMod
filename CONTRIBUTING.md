@@ -12,7 +12,7 @@
 
 ## 修改代码
 
-- 用 Android Studio 或 IntelliJ IDEA 打开仓库，选择项目的代码风格。每次改动聚焦一个用户能验证的行为。
+- 用 Android Studio 或 IntelliJ IDEA 打开仓库，选择项目的代码风格。改动以用户目标为准，相关的界面、状态和交互可以合并完成。
 - 优先把新增功能放在独立文件中，通过现有设置页和服务接口接入。涉及上游公共逻辑时，请说明影响范围，方便日后合并 CMFA 更新。
 - 提交说明中写明做了什么、如何验证、哪些场景尚未验证。涉及存储、网络请求或导入导出时，请同步核对[隐私说明](PRIVACY_POLICY.md)。
 
@@ -26,14 +26,14 @@ sdk.dir=C:/Android/Sdk
 
 1.0.0 的发布构建使用 JDK 21、64 位 Go 1.27.3 和 NDK `28.2.13676358`，后者通过 `local.properties` 中的 `ndk.version` 设置。默认包名前缀为 `app.clashmod.android`，可通过 `custom.application.id` 调整。正式版使用 `app.clashmod.android`。Alpha 默认追加 `.alpha`，保留该后缀可与正式版共存。
 
-在 PowerShell 中按改动范围选择命令。第一条运行应用单元测试，第二条生成 Alpha Debug 安装包。
+下面的命令仅在本次工作需要运行对应测试或生成安装包时使用。界面与文档改动无需默认构建或运行全量测试。
 
 ```powershell
 .\gradlew.bat :app:testAlphaDebugUnitTest
 .\gradlew.bat :app:assembleAlphaDebug
 ```
 
-修改备份功能时，可复用[归档测试](app/src/test/java/com/github/kr328/clash/backup/CvrBackupArchiveTest.kt)中的虚构 ZIP。请分别记录解析预览、确认写入、跨端恢复和联网验证的结果。仅修改文档时，检查 Markdown、链接和相关模板即可。
+修改备份功能时，可复用[归档测试](app/src/test/java/com/github/kr328/clash/backup/CvrBackupArchiveTest.kt)中的虚构 ZIP。只检查本次改动涉及的行为。跨端恢复或联网检查不是普通界面改动的要求。仅修改文档时，检查 Markdown 结构和受影响的链接即可。
 
 ## 准备发布材料
 

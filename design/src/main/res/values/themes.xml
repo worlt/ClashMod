@@ -37,7 +37,7 @@
         <item name="paddingLeftSystemWindowInsets">false</item>
 
         <item name="colorPrimary">@color/color_clash_dark</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorOnPrimary">@color/color_dark_background</item>
         <item name="colorSurface">@color/color_dark_surface</item>
         <item name="colorControlDisabled">@color/color_dark_control_disabled</item>
         <item name="android:windowBackground">@color/color_dark_background</item>
@@ -88,7 +88,7 @@
         <item name="paddingLeftSystemWindowInsets">false</item>
 
         <item name="colorPrimary">@color/color_clash_dark</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorOnPrimary">@color/color_dark_background</item>
         <item name="colorSurface">@color/color_dark_surface</item>
         <item name="colorControlDisabled">@color/color_dark_control_disabled</item>
 
@@ -117,9 +117,19 @@
         <item name="android:ambientShadowAlpha">0.08</item>
         <item name="android:spotShadowAlpha">0.08</item>
 
+        <item name="colorOnSurface">#1D2038</item>
+        <item name="cmodMuted">#656A81</item>
+        <item name="cmodTrack">#E9EAF3</item>
+        <item name="cmodChip">#EDEAFF</item>
+        <item name="cmodField">#F4F5FB</item>
+        <item name="cmodLine">#E9EAF3</item>
+        <item name="cmodModeSurface">#FFFFFF</item>
+        <item name="cmodModeInk">#614BCA</item>
+        <item name="cmodGood">#108063</item>
+        <item name="cmodWarn">#AA590B</item>
         <item name="colorPrimary">@color/color_clash_light</item>
         <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorControlNormal">@android:color/black</item>
+        <item name="colorControlNormal">#1D2038</item>
         <item name="colorClashStopped">@color/color_light_clash_stopped</item>
         <item name="colorControlDisabled">@color/color_light_control_disabled</item>
 
@@ -139,10 +149,20 @@
         <item name="android:ambientShadowAlpha">0.08</item>
         <item name="android:spotShadowAlpha">0.08</item>
 
+        <item name="colorOnSurface">#F4F4FE</item>
+        <item name="cmodMuted">#AFB2C9</item>
+        <item name="cmodTrack">#30344A</item>
+        <item name="cmodChip">#36305F</item>
+        <item name="cmodField">@color/color_dark_background</item>
+        <item name="cmodLine">#30344A</item>
+        <item name="cmodModeSurface">#E6E1FF</item>
+        <item name="cmodModeInk">#37257F</item>
+        <item name="cmodGood">#55D5B0</item>
+        <item name="cmodWarn">#FFBF7C</item>
         <item name="colorPrimary">@color/color_clash_dark</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorOnPrimary">@color/color_dark_background</item>
         <item name="colorSurface">@color/color_dark_surface</item>
-        <item name="colorControlNormal">@android:color/white</item>
+        <item name="colorControlNormal">#F4F4FE</item>
         <item name="colorControlDisabled">@color/color_dark_control_disabled</item>
 
         <item name="colorPrimaryDark">?attr/colorPrimary</item>

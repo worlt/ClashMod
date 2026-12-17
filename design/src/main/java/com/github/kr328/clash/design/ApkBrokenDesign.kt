@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import com.github.kr328.clash.design.databinding.DesignSettingsCommonBinding
 import com.github.kr328.clash.design.preference.category
+import com.github.kr328.clash.design.preference.clickable
 import com.github.kr328.clash.design.preference.preferenceScreen
 import com.github.kr328.clash.design.preference.tips
 import com.github.kr328.clash.design.util.applyFrom
@@ -18,6 +19,8 @@ class ApkBrokenDesign(context: Context) : Design<Unit>(context) {
     override val root: View
         get() = binding.root
 
+    var onRetryCheck: (() -> Unit)? = null
+
     init {
         binding.surface = surface
 
@@ -31,6 +34,10 @@ class ApkBrokenDesign(context: Context) : Design<Unit>(context) {
             category(R.string.reinstall)
 
             tips(R.string.reinstall_clashmod)
+
+            clickable(R.string.retry_apk_check) {
+                clicked { onRetryCheck?.invoke() }
+            }
         }
 
         binding.content.addView(screen.root)

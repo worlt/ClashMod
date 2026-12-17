@@ -1,21 +1,15 @@
 package com.github.kr328.clash.design
 
 import android.content.Context
+import com.github.kr328.clash.design.dialog.scrollable
+import com.github.kr328.clash.design.dialog.sheetList
+import com.github.kr328.clash.design.dialog.confirmDialog
 import android.view.View
 import com.github.kr328.clash.core.model.ConfigurationOverride
 import com.github.kr328.clash.core.model.LogMessage
 import com.github.kr328.clash.core.model.TunnelState
-import com.github.kr328.clash.design.databinding.DesignSettingsOverideBinding
-import com.github.kr328.clash.design.databinding.DialogPreferenceListBinding
-import com.github.kr328.clash.design.dialog.FullScreenDialog
-import com.github.kr328.clash.design.model.AppInfo
 import com.github.kr328.clash.design.preference.*
 import com.github.kr328.clash.design.util.*
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 
 class OverrideSettingsDesign(
     context: Context,
@@ -25,39 +19,15 @@ class OverrideSettingsDesign(
         ResetOverride
     }
 
-    private val binding = DesignSettingsOverideBinding
-        .inflate(context.layoutInflater, context.root, false)
+    private val body = context.sheetList()
+    override val root = body.scrollable()
 
-    override val root: View
-        get() = binding.root
-
-    suspend fun requestResetConfirm(): Boolean {
-        return suspendCancellableCoroutine { ctx ->
-            val dialog = MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.reset_override_settings)
-                .setMessage(R.string.reset_override_settings_message)
-                .setPositiveButton(R.string.ok) { _, _ -> ctx.resume(true) }
-                .setNegativeButton(R.string.cancel) { _, _ -> }
-                .show()
-
-            dialog.setOnDismissListener {
-                if (!ctx.isCompleted)
-                    ctx.resume(false)
-            }
-
-            ctx.invokeOnCancellation {
-                dialog.dismiss()
-            }
-        }
-    }
+    suspend fun requestResetConfirm() = context.confirmDialog(
+        context.getText(R.string.reset_override_settings),
+        context.getText(R.string.reset_override_settings_message), context.getText(R.string.cmod_reset_action)
+    )
 
     init {
-        binding.self = this
-
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.scrollRoot.bindAppBarElevation(binding.activityBarLayout)
-
         val booleanValues: Array<Boolean?> = arrayOf(
             null,
             true,
@@ -70,7 +40,7 @@ class OverrideSettingsDesign(
         )
 
         val screen = preferenceScreen(context) {
-            category(R.string.general)
+            section(R.string.cmod_general_ports)
 
             editableText(
                 value = configuration::httpPort,
@@ -141,6 +111,7 @@ class OverrideSettingsDesign(
                 empty = R.string.default_
             )
 
+            section(R.string.cmod_controller)
             editableText(
                 value = configuration::externalController,
                 adapter = NullableTextAdapter.String,
@@ -179,6 +150,7 @@ class OverrideSettingsDesign(
                 empty = R.string.default_
             )
 
+            section(R.string.cmod_general_ports)
             selectableList(
                 value = configuration::mode,
                 values = arrayOf(
@@ -217,15 +189,18 @@ class OverrideSettingsDesign(
                 title = R.string.log_level,
             )
 
+            val hostText = object : TextAdapter<String> by TextAdapter.String {
+                override fun to(text: String) = text.replace('。', '.').replace('．', '.').replace('｡', '.')
+            }
             editableTextMap(
                 value = configuration::hosts,
-                keyAdapter = TextAdapter.String,
-                valueAdapter = TextAdapter.String,
+                keyAdapter = hostText,
+                valueAdapter = hostText,
                 title = R.string.hosts,
                 placeholder = R.string.dont_modify,
             )
 
-            category(R.string.dns)
+            section(R.string.cmod_dns)
 
             val dnsDependencies: MutableList<Preference> = mutableListOf()
 
@@ -410,7 +385,9 @@ class OverrideSettingsDesign(
             dns.listener?.onChanged()
         }
 
-        binding.content.addView(screen.root)
+        screen.sectionMenu(R.string.cmod_general_ports, R.string.cmod_dns, R.string.cmod_controller, reset = ::requestClear)
+        screen.note(R.string.cmod_override_note)
+        body.addView(screen.root, -1, -2)
     }
 
     fun requestClear() {

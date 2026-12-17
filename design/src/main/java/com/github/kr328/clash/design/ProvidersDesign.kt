@@ -6,8 +6,8 @@ import com.github.kr328.clash.core.model.Provider
 import com.github.kr328.clash.design.adapter.ProviderAdapter
 import com.github.kr328.clash.design.databinding.DesignProvidersBinding
 import com.github.kr328.clash.design.util.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.github.kr328.clash.design.dialog.SheetPanel
+import androidx.recyclerview.widget.LinearLayoutManager
 
 class ProvidersDesign(
     context: Context,
@@ -23,41 +23,35 @@ class ProvidersDesign(
     override val root: View
         get() = binding.root
 
+    private lateinit var updateAll: android.widget.TextView
     private val adapter = ProviderAdapter(context, providers) { index, provider ->
+        refreshAction()
         requests.trySend(Request.Update(index, provider))
     }
 
-    fun updateElapsed() {
-        adapter.updateElapsed()
-    }
-
-    suspend fun notifyUpdated(index: Int) {
-        withContext(Dispatchers.Main) {
-            adapter.notifyUpdated(index)
-        }
-    }
-
-    suspend fun notifyChanged(index: Int) {
-        withContext(Dispatchers.Main) {
-            adapter.notifyChanged(index)
-        }
-    }
-
     init {
-        binding.self = this
-
-        binding.activityBarLayout.applyFrom(context)
-
-        binding.mainList.recyclerList.bindAppBarElevation(binding.activityBarLayout)
-        binding.mainList.recyclerList.applyLinearAdapter(context, adapter)
+        binding.empty.visibility = if (providers.isEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerList.layoutManager = LinearLayoutManager(context)
+        binding.recyclerList.adapter = adapter
     }
 
-    fun requestUpdateAll() {
-        adapter.states.filter { !it.updating }.forEachIndexed { index, state ->
-            state.updating = true
-            if (state.provider.vehicleType != Provider.VehicleType.Inline) {
-                requests.trySend(Request.Update(index, state.provider))
-            }
-        }
+    fun bindActions(panel: SheetPanel) {
+        updateAll = panel.views.primary
+        updateAll.visibility = View.VISIBLE
+        updateAll.setText(R.string.update_all)
+        updateAll.setOnClickListener { adapter.updateAll() }
+        refreshAction()
+    }
+
+    private fun refreshAction() {
+        updateAll.isEnabled = adapter.canUpdate
+        updateAll.alpha = if (updateAll.isEnabled) 1f else 0.45f
+    }
+
+    fun updateElapsed() = adapter.updateElapsed()
+
+    fun complete(index: Int, success: Boolean) {
+        adapter.complete(index, success)
+        refreshAction()
     }
 }

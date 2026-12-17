@@ -9,24 +9,17 @@
             name="clashRunning"
             type="boolean" />
         <variable
-            name="forwarded"
-            type="String" />
+            name="connectionPending"
+            type="boolean" />
         <variable
-            name="mode"
-            type="String" />
+            name="authorizationPending"
+            type="boolean" />
+        <variable
+            name="connectionStopping"
+            type="boolean" />
         <variable
             name="profileName"
             type="String" />
-        <variable
-            name="colorClashStarted"
-            type="int" />
-        <variable
-            name="colorClashStopped"
-            type="int" />
-        <variable
-            name="hasProviders"
-            type="boolean" />
-
         <import type="android.view.View" />
         <import type="com.github.kr328.clash.design.MainDesign.Request" />
     </data>
@@ -37,7 +30,7 @@
         android:paddingStart="@{self.surface.insets.start}"
         android:paddingEnd="@{self.surface.insets.end}">
 
-        <ScrollView
+        <ScrollView android:fillViewport="true"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scrollbars="none">
@@ -45,110 +38,131 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:animateLayoutChanges="true"
+                android:animateLayoutChanges="false"
                 android:clipToPadding="false"
                 android:orientation="vertical"
-                android:paddingHorizontal="@dimen/main_padding_horizontal"
+                android:paddingStart="@dimen/cmod_gutter"
+                android:paddingEnd="@dimen/cmod_gutter"
                 android:paddingTop="@{self.surface.insets.top}"
                 android:paddingBottom="@{self.surface.insets.bottom}">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="@dimen/main_top_banner_height"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:layout_width="@dimen/large_item_header_layout_size"
-                        android:layout_height="@dimen/large_item_header_layout_size">
-
-                        <View
-                            android:layout_width="@dimen/main_logo_size"
-                            android:layout_height="@dimen/main_logo_size"
-                            android:layout_gravity="center"
-                            android:background="@drawable/ic_clash" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/application_name"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="62dp" android:layout_marginStart="4dp" android:layout_marginEnd="-4dp" android:gravity="center_vertical">
+                    <ImageView android:layout_width="34dp" android:layout_height="34dp"
+                        android:background="@drawable/cmod_logo" android:src="@drawable/ic_clash" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp" android:text="@string/application_name"
+                        android:textStyle="bold" android:textSize="22sp" android:maxLines="1" android:ellipsize="end" />
+                    <ImageButton android:id="@+id/log_shortcut" style="@style/CmodHeaderAction" android:src="@drawable/cmod_journal"
+                        android:contentDescription="@string/cmod_logs" android:onClick="@{() -> self.request(Request.OpenLogs)}" />
+                    <ImageButton style="@style/CmodHeaderAction" android:src="@drawable/cmod_plus"
+                        android:contentDescription="@string/cmod_add" android:onClick="@{() -> self.request(Request.AddProfile)}" />
                 </LinearLayout>
 
-                <com.github.kr328.clash.design.view.LargeActionCard
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_card_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.ToggleStatus)}"
-                    android:theme="@style/AppThemeDark"
-                    app:cardBackgroundColor="@{clashRunning ? colorClashStarted : colorClashStopped}"
-                    app:icon="@{clashRunning ? @drawable/ic_outline_check_circle : @drawable/ic_outline_not_interested}"
-                    app:subtext="@{clashRunning ? @string/format_traffic_forwarded(forwarded) : @string/tap_to_start}"
-                    app:text="@{clashRunning ? @string/running : @string/stopped}">
-                    <requestFocus />
-                </com.github.kr328.clash.design.view.LargeActionCard>
+                <LinearLayout android:id="@+id/home_loading" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="240dp" android:orientation="vertical" android:gravity="center">
+                    <ProgressBar android:layout_width="32dp" android:layout_height="32dp"
+                        android:id="@+id/home_loading_progress"
+                        android:indeterminateTint="?attr/colorPrimary" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/home_loading_message" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" android:text="@string/cmod_home_loading"
+                        android:textColor="?attr/cmodMuted" android:textSize="14sp" />
+                    <TextView android:id="@+id/home_loading_retry" style="@style/CmodRow"
+                        android:layout_width="wrap_content" android:layout_height="48dp"
+                        android:gravity="center" android:layout_marginTop="8dp"
+                        android:text="@string/cmod_home_retry" android:textColor="?attr/colorPrimary"
+                        android:visibility="gone" android:focusable="true"
+                        android:onClick="@{() -> self.request(Request.Retry)}" />
+                </LinearLayout>
 
-                <com.github.kr328.clash.design.view.LargeActionCard
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_card_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenProxy)}"
-                    android:visibility="@{clashRunning ? View.VISIBLE : View.GONE}"
-                    app:icon="@drawable/ic_baseline_apps"
-                    app:subtext="@{mode}"
-                    app:text="@string/proxy" />
-
-                <com.github.kr328.clash.design.view.LargeActionCard
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_card_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenProfiles)}"
-                    app:icon="@drawable/ic_baseline_view_list"
-                    app:subtext="@{profileName != null ? @string/format_profile_activated(profileName) : @string/not_selected}"
-                    app:text="@string/profile" />
-
-                <com.github.kr328.clash.design.view.LargeActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenProviders)}"
-                    android:visibility="@{clashRunning &amp;&amp; hasProviders ? View.VISIBLE : View.GONE}"
-                    app:icon="@drawable/ic_baseline_swap_vertical_circle"
-                    app:text="@string/providers" />
-
-                <com.github.kr328.clash.design.view.LargeActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenLogs)}"
-                    app:icon="@drawable/ic_baseline_assignment"
-                    app:text="@string/logs" />
-
-                <com.github.kr328.clash.design.view.LargeActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenSettings)}"
-                    app:icon="@drawable/ic_baseline_settings"
-                    app:text="@string/settings" />
-
-                <com.github.kr328.clash.design.view.LargeActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenHelp)}"
-                    app:icon="@drawable/ic_baseline_help_center"
-                    app:text="@string/help" />
-
-                <com.github.kr328.clash.design.view.LargeActionLabel
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
-                    android:onClick="@{() -> self.request(Request.OpenAbout)}"
-                    app:icon="@drawable/ic_baseline_info"
-                    app:text="@string/about" />
+                <LinearLayout android:id="@+id/welcome" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:visibility="gone" android:padding="18dp">
+                    <ImageView android:id="@+id/welcome_logo" android:layout_width="74dp" android:layout_height="74dp" android:src="@drawable/ic_clash"
+                        android:background="@drawable/cmod_logo" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/welcome_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textStyle="bold" android:textSize="21sp" android:layout_marginTop="18dp" />
+                    <TextView android:id="@+id/welcome_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center" android:lineSpacingExtra="3dp" android:maxLines="3"
+                        android:textColor="?attr/cmodMuted" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" />
+                    <TextView android:id="@+id/welcome_action" style="@style/CmodPrimary" />
+                    <TextView android:id="@+id/restore" style="@style/CmodRow" android:minHeight="48dp" android:gravity="center"
+                        android:textColor="?attr/colorPrimary" android:text="@string/cmod_restore" android:focusable="true"
+                        android:onClick="@{() -> self.request(Request.OpenBackup)}" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/dashboard" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:visibility="gone">
+                <FrameLayout android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp" android:background="@drawable/cmod_card">
+                    <ImageView android:id="@+id/hills" android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:adjustViewBounds="false" android:scaleType="fitXY" android:src="@drawable/cmod_hills" android:importantForAccessibility="no" />
+                    <LinearLayout android:id="@+id/hero_content" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:gravity="center_horizontal" android:paddingStart="18dp" android:paddingEnd="18dp">
+                        <ImageButton android:id="@+id/power" android:layout_width="82dp" android:layout_height="82dp"
+                            android:src="@drawable/cmod_power" android:scaleType="fitCenter" android:background="@drawable/cmod_power_button"
+                            android:contentDescription="@{clashRunning ? @string/cmod_disconnect : @string/cmod_start_connection}"
+                            android:onClick="@{() -> self.request(Request.ToggleStatus)}" />
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp" android:gravity="center_vertical" android:orientation="horizontal">
+                            <ProgressBar android:id="@+id/connection_progress" style="?android:attr/progressBarStyleSmall"
+                                android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="6dp"
+                                android:indeterminateTint="?attr/colorPrimary" android:importantForAccessibility="no"
+                                android:visibility="@{connectionPending ? View.VISIBLE : View.GONE}" />
+                            <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:textSize="19sp" android:textStyle="bold" android:drawablePadding="6dp" android:includeFontPadding="false"
+                                android:accessibilityLiveRegion="polite"
+                                android:text="@{authorizationPending ? @string/cmod_authorizing_vpn : connectionStopping ? @string/cmod_stopping : connectionPending ? @string/cmod_connecting : clashRunning ? @string/cmod_connected : @string/cmod_disconnected}" />
+                        </LinearLayout>
+                        <Chronometer android:id="@+id/uptime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textSize="14sp" android:letterSpacing="0.07" android:fontFamily="sans-serif-medium" android:visibility="gone" />
+                        <TextView android:id="@+id/connect_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/cmod_connect_hint" android:textStyle="bold" android:textSize="12sp" android:layout_marginTop="3dp"
+                            android:visibility="@{clashRunning ? View.GONE : View.VISIBLE}" />
+                        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:background="@drawable/cmod_mode_strip" android:paddingStart="3dp" android:paddingEnd="3dp"
+                            android:visibility="@{clashRunning ? View.VISIBLE : View.GONE}">
+                            <TextView android:id="@+id/rule" style="@style/CmodMode" android:text="@string/cmod_rule"
+                                android:onClick="@{() -> self.request(Request.RuleMode)}" />
+                            <TextView android:id="@+id/global" style="@style/CmodMode" android:text="@string/cmod_global"
+                                android:onClick="@{() -> self.request(Request.GlobalMode)}" />
+                            <TextView android:id="@+id/direct" style="@style/CmodMode" android:text="@string/cmod_direct"
+                                android:onClick="@{() -> self.request(Request.DirectMode)}" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </FrameLayout>
+                <LinearLayout android:id="@+id/summary_card" style="@style/CmodGroup">
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodSummary"
+                        android:onClick="@{() -> self.request(Request.OpenProxy)}" app:icon="@drawable/cmod_proxy"
+                        android:id="@+id/proxy_summary" app:text="@string/cmod_current" />
+                    <View style="@style/CmodDivider" android:layout_marginStart="@dimen/cmod_summary_inset" android:layout_marginEnd="@dimen/cmod_summary_inset" />
+                    <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/profile_summary" style="@style/CmodSummary"
+                        android:onClick="@{() -> self.request(Request.OpenProfiles)}" app:icon="@drawable/cmod_file"
+                        app:text="@string/cmod_active" app:subtext="@{profileName == null ? @string/not_selected : profileName}" />
+                    <include android:id="@+id/quota" layout="@layout/cmod_quota"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/cmod_quota_inset" android:layout_marginEnd="@dimen/cmod_summary_inset" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/traffic_card" style="@style/CmodGroup" android:visibility="gone"
+                    android:paddingStart="@dimen/cmod_summary_inset" android:paddingEnd="@dimen/cmod_summary_inset" android:paddingTop="13dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView android:id="@+id/speed_up" style="@style/CmodSpeed" android:textColor="?attr/colorPrimary" />
+                        <TextView android:id="@+id/speed_down" style="@style/CmodSpeed" />
+                    </LinearLayout>
+                    <com.github.kr328.clash.design.view.TrafficChart android:id="@+id/traffic_chart"
+                        android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="4dp"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="44dp" android:gravity="center_vertical">
+                        <TextView android:id="@+id/traffic_detail" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                            android:textSize="12sp" android:textColor="?attr/cmodMuted" />
+                        <TextView android:id="@+id/connections" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:gravity="center_vertical" android:minHeight="48dp" android:layout_marginStart="6dp"
+                            android:textColor="?attr/colorPrimary" android:textSize="13sp" android:maxWidth="136dp"
+                            android:drawableEnd="@drawable/cmod_next" android:drawablePadding="2dp" android:focusable="true"
+                            android:background="?attr/selectableItemBackground" android:text="@string/cmod_connections" />
+                    </LinearLayout>
+                </LinearLayout>
+                <include android:id="@+id/sites" layout="@layout/cmod_sites" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

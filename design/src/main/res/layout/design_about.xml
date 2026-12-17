@@ -1,52 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android">
+<layout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
     <data>
         <variable
             name="versionName"
             type="String" />
     </data>
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="@dimen/dialog_padding">
-
-            <View
-                android:layout_width="@dimen/about_icon_size"
-                android:layout_height="@dimen/about_icon_size"
-                android:background="@drawable/ic_clash" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/about_text_margin"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/application_name"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/item_text_margin"
-                    android:text="@{versionName}"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/item_text_margin"
-                    android:text="@string/upstream_attribution"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:layout_width="66dp" android:layout_height="66dp" android:layout_marginTop="8dp"
+                android:background="@drawable/cmod_logo" android:src="@drawable/ic_clash" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/application_name" android:textStyle="bold" android:textSize="20sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+                android:lineSpacingExtra="5dp" android:textColor="?attr/cmodMuted" android:text="@{versionName}" />
+            <TextView style="@style/CmodNote" android:text="@string/upstream_attribution" android:layout_marginBottom="12dp" />
+            <LinearLayout style="@style/CmodAboutRow">
+                <TextView style="@style/CmodAboutLabel" android:text="@string/cmod_cmfa_ref" />
+                <TextView style="@style/CmodAboutValue" android:id="@+id/cmfa" />
             </LinearLayout>
+            <View style="@style/CmodDivider" />
+            <LinearLayout style="@style/CmodAboutRow">
+                <TextView style="@style/CmodAboutLabel" android:text="@string/cmod_core_version" />
+                <TextView style="@style/CmodAboutValue" android:id="@+id/core" android:text="@string/loading" />
+            </LinearLayout>
+            <View style="@style/CmodDivider" />
+            <LinearLayout style="@style/CmodAboutRow">
+                <TextView style="@style/CmodAboutLabel" android:text="@string/cmod_cvr_ref" />
+                <TextView style="@style/CmodAboutValue" android:id="@+id/cvr" />
+            </LinearLayout>
+            <TextView android:id="@+id/latest" style="@style/CmodNote" android:visibility="gone" />
+            <Space android:layout_width="match_parent" android:layout_height="12dp" />
+            <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/legal" style="@style/CmodAction"
+                app:icon="@drawable/cmod_shield" app:text="@string/legal_documents" />
+            <View style="@style/CmodDivider" />
+            <com.github.kr328.clash.design.view.ActionLabel android:id="@+id/help" style="@style/CmodAction"
+                app:icon="@drawable/cmod_help" app:text="@string/cmod_help" />
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 </layout>

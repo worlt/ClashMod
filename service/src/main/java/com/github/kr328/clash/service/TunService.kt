@@ -2,7 +2,11 @@ package com.github.kr328.clash.service
 
 import android.annotation.TargetApi
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Build
@@ -229,6 +233,24 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
     }
 
     companion object {
+        // A service-start broadcast alone does not mean establish() has completed.
+        fun activeNetwork(context: Context): Network? {
+            val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return null
+            return try {
+                @Suppress("DEPRECATION")
+                val networks = if (Build.VERSION.SDK_INT >= 23) listOfNotNull(manager.activeNetwork)
+                    else manager.allNetworks.toList()
+                networks.singleOrNull { network ->
+                    manager.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true &&
+                        manager.getLinkProperties(network)?.linkAddresses?.any {
+                            it.address.hostAddress == TUN_GATEWAY && it.prefixLength == TUN_SUBNET_PREFIX
+                        } == true
+                }
+            } catch (_: SecurityException) {
+                null
+            }
+        }
+
         private const val TUN_MTU = 9000
         private const val TUN_SUBNET_PREFIX = 30
         private const val TUN_GATEWAY = "172.19.0.1"

@@ -13,26 +13,8 @@
         android:paddingStart="@{self.surface.insets.start}"
         android:paddingEnd="@{self.surface.insets.end}">
 
-        <TextView
-            android:id="@+id/empty_view"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/proxy_empty_tips"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
-            android:visibility="gone" />
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/pages_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
             android:orientation="vertical">
-
             <com.github.kr328.clash.design.view.ActivityBarLayout
                 android:id="@+id/activity_bar_layout"
                 android:layout_width="match_parent"
@@ -42,7 +24,7 @@
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingEnd="@dimen/item_tailing_margin">
+                    android:paddingEnd="10dp">
 
                     <include
                         layout="@layout/common_activity_bar"
@@ -57,78 +39,120 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_centerVertical="true"
-                        android:layout_marginStart="@dimen/item_tailing_margin"
+                        android:layout_marginStart="0dp"
                         android:layout_toStartOf="@id/menu_view">
 
                         <ImageView
                             android:id="@+id/url_test_view"
-                            android:layout_width="@dimen/item_tailing_component_size"
-                            android:layout_height="@dimen/item_tailing_component_size"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_gravity="center"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:clickable="true"
                             android:contentDescription="@string/delay_test"
                             android:focusable="true"
                             android:onClick="@{() -> self.requestUrlTesting()}"
-                            android:padding="@dimen/toolbar_image_action_padding"
-                            android:src="@drawable/ic_baseline_flash_on" />
+                            android:padding="12dp"
+                            android:src="@drawable/cmod_bolt" />
 
                         <ProgressBar
-                            android:id="@+id/url_test_progress_view"
-                            android:layout_width="@dimen/item_tailing_component_size"
-                            android:layout_height="@dimen/item_tailing_component_size"
+                            android:id="@+id/url_test_progress_view" android:padding="12dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:visibility="gone" />
                     </FrameLayout>
 
                     <ImageView
                         android:id="@+id/menu_view"
-                        android:layout_width="@dimen/item_tailing_component_size"
-                        android:layout_height="@dimen/item_tailing_component_size"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:layout_marginStart="@dimen/item_tailing_margin"
+                        android:layout_marginStart="0dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
-                        android:contentDescription="@string/more"
+                        android:contentDescription="@string/cmod_proxy_layout"
                         android:focusable="true"
-                        android:padding="@dimen/toolbar_image_action_padding"
-                        android:src="@drawable/ic_baseline_more_vert" />
+                        android:padding="12dp"
+                        android:src="@drawable/cmod_more" />
 
                 </RelativeLayout>
             </com.github.kr328.clash.design.view.ActivityBarLayout>
 
+            <LinearLayout android:focusable="true" android:focusableInTouchMode="true" android:layout_marginTop="6dp" android:id="@+id/filters" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="@dimen/cmod_gutter" android:paddingEnd="@dimen/cmod_gutter">
+                <LinearLayout android:id="@+id/search_row" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical">
+                <FrameLayout android:id="@+id/search_container" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <EditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:minHeight="48dp" android:background="@drawable/cmod_search_field" android:paddingStart="16dp" android:paddingEnd="52dp"
+                        android:drawableStart="@drawable/cmod_search" android:drawablePadding="10dp" android:drawableTint="?attr/cmodMuted"
+                        android:textColorHint="?attr/cmodMuted" android:hint="@string/cmod_search" android:singleLine="true" android:imeOptions="actionSearch"
+                        android:inputType="textNoSuggestions" android:importantForAutofill="no" android:saveEnabled="false"
+                        android:textSize="15sp" />
+                    <ImageButton android:id="@+id/clear_search" android:layout_width="44dp" android:layout_height="48dp"
+                        android:layout_gravity="end|center_vertical" android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cmod_clear_search" android:padding="14dp"
+                        android:src="@drawable/cmod_close" android:tint="?attr/cmodMuted" android:visibility="gone" />
+                </FrameLayout>
+                <com.google.android.material.tabs.TabLayout android:id="@+id/scope"
+                    android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="12dp"
+                    android:background="@drawable/cmod_track" app:tabIndicatorHeight="0dp" app:tabIndicatorColor="@android:color/transparent"
+                    app:tabTextColor="?attr/cmodMuted" app:tabSelectedTextColor="?attr/colorPrimary"
+                    app:tabBackground="@drawable/cmod_scope" app:tabTextAppearance="@style/TextAppearance.MaterialComponents.Body2"
+                    app:tabMode="fixed" app:tabPaddingStart="0dp" app:tabPaddingEnd="0dp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/group_row" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical">
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout_view"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/tab_layout_height"
-                android:alpha="0.96"
+                android:layout_marginTop="8dp" app:tabMinWidth="0dp" app:tabPaddingStart="12dp" app:tabPaddingEnd="12dp"
+                app:tabIndicatorHeight="0dp" app:tabIndicatorColor="@android:color/transparent"
+                app:tabTextColor="?attr/colorControlNormal" app:tabSelectedTextColor="?attr/colorOnPrimary"
                 android:background="?android:windowBackground"
-                app:tabBackground="@android:color/transparent"
+                app:tabBackground="@drawable/cmod_pill"
                 app:tabMode="scrollable" />
 
-            <View
-                android:id="@+id/elevation_view"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_size"
-                android:alpha="0.96"
-                android:background="?android:windowBackground"
-                android:elevation="@dimen/tab_layout_elevation" />
+                <TextView android:id="@+id/auto_hint" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp" android:padding="10dp"
+                    android:background="@drawable/cmod_card" android:text="@string/cmod_auto_hint"
+                    android:textColor="?attr/cmodMuted" android:textSize="13sp" android:visibility="gone" />
+                <LinearLayout android:id="@+id/group_actions" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/count" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:textSize="13sp" android:textColor="?attr/cmodMuted" />
+                    <TextView android:id="@+id/sort_order" android:layout_width="wrap_content" android:layout_height="48dp"
+                        android:drawableStart="@drawable/cmod_sort" android:drawablePadding="7dp" android:drawableTint="?attr/cmodMuted"
+                        android:paddingHorizontal="6dp" android:gravity="center" android:background="?attr/selectableItemBackground"
+                        android:focusable="true" android:textSize="13sp" android:textColor="?attr/cmodMuted" />
+                    <ImageButton android:id="@+id/locate" style="@style/CmodHeaderAction" android:src="@drawable/cmod_locate" android:tint="?attr/cmodMuted"
+                        android:contentDescription="@string/cmod_locate" />
+                </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <androidx.viewpager2.widget.ViewPager2 android:id="@+id/pages_view" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:orientation="horizontal" android:layout_marginStart="@dimen/cmod_grid_gutter" android:layout_marginEnd="@dimen/cmod_grid_gutter" />
+                <LinearLayout android:id="@+id/offline" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center"
+                    android:orientation="vertical" android:visibility="gone">
+                    <ProgressBar android:id="@+id/start_progress" android:layout_width="32dp"
+                        android:layout_height="32dp" android:layout_marginBottom="14dp"
+                        android:visibility="gone" />
+                    <TextView android:id="@+id/offline_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="21sp" android:textStyle="bold" android:text="@string/cmod_stopped" />
+                    <TextView android:id="@+id/offline_hint" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="?attr/cmodMuted" android:textSize="15sp" android:layout_marginTop="6dp"
+                        android:gravity="center" android:paddingHorizontal="16dp" android:text="@string/cmod_offline_detail" />
+                    <TextView android:id="@+id/return_home" style="@style/CmodPrimary" android:layout_width="wrap_content"
+                        android:minWidth="196dp" android:layout_marginTop="26dp"
+                        android:paddingStart="20dp" android:paddingEnd="20dp" android:text="@string/cmod_start_service" />
+                </LinearLayout>
+                <TextView android:id="@+id/empty_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:gravity="center" android:paddingHorizontal="24dp" android:paddingVertical="16dp"
+                    android:text="@string/proxy_empty_tips" android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|bottom"
-            android:paddingBottom="@{self.surface.insets.bottom}">
-
-            <com.google.android.material.floatingactionbutton.FloatingActionButton
-                android:id="@+id/url_test_float_view"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="@dimen/item_tailing_margin"
-                android:contentDescription="@string/delay_test"
-                android:onClick="@{() -> self.requestUrlTesting()}"
-                android:src="@drawable/ic_baseline_flash_on" />
-        </FrameLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </layout>

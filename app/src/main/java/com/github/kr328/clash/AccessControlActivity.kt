@@ -6,151 +6,208 @@ import android.content.ClipboardManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.getSystemService
 import com.github.kr328.clash.design.AccessControlDesign
 import com.github.kr328.clash.design.model.AppInfo
+import com.github.kr328.clash.design.model.MAX_PACKAGE_LIST_CHARS
+import com.github.kr328.clash.design.model.parseAccessControlPackageNames
+import com.github.kr328.clash.design.model.replaceLoadedPackageSelection
+import com.github.kr328.clash.design.model.selectedLoadedPackages
+import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.design.util.toAppInfo
 import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 
-class AccessControlActivity : BaseActivity<AccessControlDesign>() {
+class AccessControlActivity : SheetActivity<AccessControlDesign>(com.github.kr328.clash.design.R.string.cmod_apps) {
     override suspend fun main() {
         val service = ServiceStore(this)
-
-        val selected = withContext(Dispatchers.IO) {
-            service.accessControlPackages.toMutableSet()
-        }
+        val selected = withContext(Dispatchers.IO) { service.accessControlPackages.toMutableSet() }
 
         defer {
-            withContext(Dispatchers.IO) {
-                val changed = selected != service.accessControlPackages
-                service.accessControlPackages = selected
-                if (clashRunning && changed) {
-                    stopClashService()
-                    while (clashRunning) {
-                        delay(200)
-                    }
-                    startClashService()
+            try {
+                val changed = withContext(Dispatchers.IO) {
+                    val changed = selected != service.accessControlPackages
+                    service.accessControlPackages = selected.toSet()
+                    changed
                 }
+                if (!clashRunning || !changed) return@defer
+
+                stopClashService()
+                val stopped = withTimeoutOrNull(5_000L) {
+                    while (clashRunning) delay(100)
+                    true
+                } == true
+                if (!stopped) {
+                    showRestartResult(false)
+                    return@defer
+                }
+
+                var vpnRequest = startClashService()
+                if (vpnRequest != null) {
+                    val permission = startActivityForResult(
+                        ActivityResultContracts.StartActivityForResult(),
+                        vpnRequest,
+                    )
+                    if (permission.resultCode != RESULT_OK) {
+                        showRestartResult(false)
+                        return@defer
+                    }
+                    vpnRequest = startClashService()
+                }
+                if (vpnRequest != null) {
+                    showRestartResult(false)
+                    return@defer
+                }
+                val started = withTimeoutOrNull(5_000L) {
+                    while (!clashRunning) delay(100)
+                    true
+                } == true
+                showRestartResult(started)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showRestartResult(false)
             }
         }
 
-        val design = AccessControlDesign(this, uiStore, selected)
-
+        val design = AccessControlDesign(this, uiStore, service, clashRunning, selected)
         setContentDesign(design)
-
-        design.requests.send(AccessControlDesign.Request.ReloadApps)
 
         while (isActive) {
             select<Unit> {
-                events.onReceive {
-
+                events.onReceive { event ->
+                    when (event) {
+                        Event.ActivityStart -> {
+                            design.updateServiceState(clashRunning)
+                            design.requests.trySend(AccessControlDesign.Request.ReloadApps)
+                        }
+                        Event.ClashStart, Event.ClashStop, Event.ServiceRecreated ->
+                            design.updateServiceState(clashRunning)
+                        else -> Unit
+                    }
                 }
-                design.requests.onReceive {
-                    when (it) {
+                design.requests.onReceive { request ->
+                    when (request) {
                         AccessControlDesign.Request.ReloadApps -> {
-                            design.patchApps(loadApps(selected))
-                        }
-
-                        AccessControlDesign.Request.SelectAll -> {
-                            val all = withContext(Dispatchers.Default) {
-                                design.apps.map(AppInfo::packageName)
+                            design.showAppsLoading()
+                            try {
+                                // The list remains interactive while loading, so don't read the
+                                // mutable selection set from the background sorting operation.
+                                design.patchApps(loadApps(selected.toSet()))
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                design.showAppsError()
                             }
-
-                            selected.clear()
-                            selected.addAll(all)
-
-                            design.rebindAll()
                         }
 
-                        AccessControlDesign.Request.SelectNone -> {
-                            selected.clear()
+                        AccessControlDesign.Request.SelectAll -> design.selectAllVisible()
+                        AccessControlDesign.Request.SelectNone -> design.clearVisible()
+                        AccessControlDesign.Request.SelectInvert -> design.invertVisible()
 
-                            design.rebindAll()
-                        }
-
-                        AccessControlDesign.Request.SelectInvert -> {
-                            val all = withContext(Dispatchers.Default) {
-                                design.apps.map(AppInfo::packageName).toSet() - selected
-                            }
-
-                            selected.clear()
-                            selected.addAll(all)
-
-                            design.rebindAll()
-                        }
-
-                        AccessControlDesign.Request.Import -> {
-                            val clipboard = getSystemService<ClipboardManager>()
-                            val data = clipboard?.primaryClip
-
-                            if (data != null && data.itemCount > 0) {
-                                val packages = data.getItemAt(0).text.split("\n").toSet()
-                                val all = design.apps.map(AppInfo::packageName).intersect(packages)
-
-                                selected.clear()
-                                selected.addAll(all)
-                            }
-
-                            design.rebindAll()
-                        }
-
-                        AccessControlDesign.Request.Export -> {
-                            val clipboard = getSystemService<ClipboardManager>()
-
-                            val data = ClipData.newPlainText(
-                                "packages",
-                                selected.joinToString("\n")
-                            )
-
-                            clipboard?.setPrimaryClip(data)
-                        }
+                        AccessControlDesign.Request.Import -> importPackages(design, selected)
+                        AccessControlDesign.Request.Export -> exportPackages(design, selected)
                     }
                 }
             }
         }
     }
 
-    private suspend fun loadApps(selected: Set<String>): List<AppInfo> =
-        withContext(Dispatchers.IO) {
-            val reverse = uiStore.accessControlReverse
-            val sort = uiStore.accessControlSort
-            val systemApp = uiStore.accessControlSystemApp
+    private fun showRestartResult(success: Boolean) {
+        Toast.makeText(
+            this,
+            if (success) com.github.kr328.clash.design.R.string.cmod_access_control_restart_started
+            else com.github.kr328.clash.design.R.string.cmod_access_control_restart_failed,
+            Toast.LENGTH_LONG,
+        ).show()
+    }
 
-            val base = compareByDescending<AppInfo> { it.packageName in selected }
-            val comparator = if (reverse) base.thenDescending(sort) else base.then(sort)
-
-            val pm = packageManager
-            val packages = pm.getInstalledPackages(PackageManager.GET_PERMISSIONS)
-
-            packages.asSequence()
-                .filter {
-                    it.packageName != packageName
-                }
-                .filter {
-                    it.applicationInfo != null
-                }
-                .filter {
-                    it.requestedPermissions?.contains(INTERNET) == true || it.applicationInfo!!.uid < android.os.Process.FIRST_APPLICATION_UID
-                }
-                .filter {
-                    systemApp || !it.isSystemApp
-                }
-                .map {
-                    it.toAppInfo(pm)
-                }
-                .sortedWith(comparator)
-                .toList()
+    private suspend fun importPackages(design: AccessControlDesign, selected: MutableSet<String>) {
+        val text = try {
+            getSystemService<ClipboardManager>()?.primaryClip
+                ?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)?.text?.toString()
+        } catch (_: Exception) {
+            null
         }
+        if (text.isNullOrBlank()) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_clipboard_no_text, ToastDuration.Short)
+            return
+        }
+        if (text.length > MAX_PACKAGE_LIST_CHARS) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_clipboard_too_large, ToastDuration.Short)
+            return
+        }
+        val requested = parseAccessControlPackageNames(text)
+        if (requested == null) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_clipboard_too_large, ToastDuration.Short)
+            return
+        }
+
+        val available = design.packagesInCurrentSystemFilter.map(AppInfo::packageName)
+        val matches = replaceLoadedPackageSelection(selected, available, requested)
+        if (matches.isEmpty()) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_import_no_matches, ToastDuration.Short)
+            return
+        }
+
+        design.rebindAll()
+        design.showToast(
+            design.context.getString(com.github.kr328.clash.design.R.string.cmod_import_applied, matches.size),
+            ToastDuration.Short,
+        )
+    }
+
+    private suspend fun exportPackages(design: AccessControlDesign, selected: Set<String>) {
+        val packages = selectedLoadedPackages(selected, design.packagesInCurrentSystemFilter.map(AppInfo::packageName))
+        if (packages.isEmpty()) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_export_empty, ToastDuration.Short)
+            return
+        }
+        try {
+            val data = ClipData.newPlainText("ClashMod app package names", packages.joinToString("\n"))
+            if (Build.VERSION.SDK_INT >= 33) {
+                data.description.extras = android.os.PersistableBundle().apply {
+                    putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                }
+            }
+            getSystemService<ClipboardManager>()?.setPrimaryClip(data)
+                ?: throw IllegalStateException("Clipboard unavailable")
+        } catch (_: Exception) {
+            design.showToast(com.github.kr328.clash.design.R.string.cmod_clipboard_write_failed, ToastDuration.Short)
+            return
+        }
+        design.showToast(
+            design.context.getString(com.github.kr328.clash.design.R.string.cmod_export_applied, packages.size),
+            ToastDuration.Short,
+        )
+    }
+
+    private suspend fun loadApps(selected: Set<String>): List<AppInfo> = withContext(Dispatchers.IO) {
+        val comparator = compareByDescending<AppInfo> { it.packageName in selected }
+            .let { base -> if (uiStore.accessControlReverse) base.thenDescending(uiStore.accessControlSort) else base.then(uiStore.accessControlSort) }
+        val pm = packageManager
+        pm.getInstalledPackages(PackageManager.GET_PERMISSIONS).asSequence()
+            .filter { it.packageName != packageName && it.applicationInfo != null }
+            .filter { it.requestedPermissions?.contains(INTERNET) == true || it.applicationInfo!!.uid < android.os.Process.FIRST_APPLICATION_UID }
+            .filter { uiStore.accessControlSystemApp || !it.isSystemApp }
+            .map { it.toAppInfo(pm) }
+            .sortedWith(comparator)
+            .toList()
+    }
 
     private val PackageInfo.isSystemApp: Boolean
-        get() {
-            return applicationInfo?.flags?.and(ApplicationInfo.FLAG_SYSTEM) != 0
-        }
+        get() = applicationInfo?.flags?.and(ApplicationInfo.FLAG_SYSTEM) != 0
+
 }

@@ -4,11 +4,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.net.Uri
+import android.os.Bundle
 import android.os.IBinder
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import com.github.kr328.clash.common.compat.startForegroundServiceCompat
-import com.github.kr328.clash.common.log.Log
 import com.github.kr328.clash.common.util.fileName
 import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.ticker
@@ -21,17 +22,38 @@ import com.github.kr328.clash.design.util.showExceptionToast
 import com.github.kr328.clash.log.LogcatFilter
 import com.github.kr328.clash.log.LogcatReader
 import com.github.kr328.clash.util.logsDir
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import java.io.OutputStreamWriter
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+import kotlin.coroutines.resumeWithException
 import com.github.kr328.clash.design.R
 
 class LogcatActivity : BaseActivity<LogcatDesign>() {
     private var conn: ServiceConnection? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                returnToPreviousPage()
+            }
+        })
+    }
+
+    private fun returnToPreviousPage() {
+        if (intent?.fileName == null && isTaskRoot) {
+            startActivity(LogsActivity::class.intent)
+        }
+
+        finish()
+    }
 
     override suspend fun main() {
         val fileName = intent?.fileName
@@ -47,17 +69,21 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
 
     private suspend fun mainLocalFile(file: LogFile) {
         val messages = try {
-            LogcatReader(this, file).readAll()
-        } catch (e: Exception) {
-            Log.e("Fail to read log file ${file.fileName}: ${e.message}")
+            withContext(Dispatchers.IO) {
+                LogcatReader(this@LogcatActivity, file).use { it.readAll() }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Parser errors can contain the original log text.
             return showInvalid()
         }
 
-        val design = LogcatDesign(this, false)
+        val design = LogcatDesign(this, file)
 
         setContentDesign(design)
 
-        design.patchMessages(messages, 0, messages.size)
+        design.patchMessages(messages, messages.size.toLong(), messages.size)
 
         while (isActive) {
             when (design.requests.receive()) {
@@ -92,16 +118,24 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
     }
 
     private suspend fun mainStreaming() {
-        val design = LogcatDesign(this, true)
+        val design = LogcatDesign(this)
 
         setContentDesign(design)
 
-        startForegroundServiceCompat(LogcatService::class.intent)
-
-        val logcat = bindLogcatService()
+        val logcat = try {
+            startForegroundServiceCompat(LogcatService::class.intent)
+            bindLogcatService()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            stopService(LogcatService::class.intent)
+            design.showToast(R.string.cmod_logcat_unavailable, ToastDuration.Long)
+            returnToPreviousPage()
+            return
+        }
         val ticker = ticker(500)
 
-        var initial = true
+        var cursor: Long? = null
 
         while (isActive) {
             select<Unit> {
@@ -110,21 +144,20 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
                 }
                 design.requests.onReceive {
                     when (it) {
-                        LogcatDesign.Request.Close -> {
+                        LogcatDesign.Request.Stop -> {
                             stopService(LogcatService::class.intent)
-                            startActivity(LogsActivity::class.intent)
-                            finish()
+                            returnToPreviousPage()
                         }
                         else -> Unit
                     }
                 }
                 if (activityStarted) {
                     ticker.onReceive {
-                        val snapshot = logcat.snapshot(initial) ?: return@onReceive
+                        val snapshot = logcat.snapshot(cursor) ?: return@onReceive
 
-                        design.patchMessages(snapshot.messages, snapshot.removed, snapshot.appended)
+                        design.patchMessages(snapshot.messages, snapshot.total, snapshot.appended)
 
-                        initial = false
+                        cursor = snapshot.total
                     }
                 }
             }
@@ -132,26 +165,52 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
     }
 
     override fun onDestroy() {
-        conn?.apply(this::unbindService)
+        conn?.let { connection ->
+            conn = null
+            runCatching { unbindService(connection) }
+        }
 
         super.onDestroy()
     }
 
     private suspend fun bindLogcatService(): LogcatService {
-        return suspendCoroutine { ctx ->
-            bindService(LogcatService::class.intent, object : ServiceConnection {
+        return suspendCancellableCoroutine { continuation ->
+            val unbound = AtomicBoolean(false)
+            var bound = false
+            lateinit var connection: ServiceConnection
+            fun unbindOnce() {
+                if (bound && unbound.compareAndSet(false, true)) {
+                    if (conn === connection) conn = null
+                    runCatching { unbindService(connection) }
+                }
+            }
+            connection = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-                    val srv = service!!.queryLocalInterface("") as LogcatService
-
-                    ctx.resume(srv)
-
-                    conn = this
+                    val local = service?.queryLocalInterface("") as? LogcatService
+                    if (local == null) {
+                        unbindOnce()
+                        if (continuation.isActive) {
+                            continuation.resumeWithException(IllegalStateException("Log service binder unavailable"))
+                        }
+                    } else if (continuation.isActive) {
+                        continuation.resume(local)
+                    } else {
+                        unbindOnce()
+                    }
                 }
 
                 override fun onServiceDisconnected(name: ComponentName?) {
-                    conn = null
+                    // Keep the connection so onDestroy can release the outstanding bind.
                 }
-            }, Context.BIND_AUTO_CREATE)
+            }
+            conn = connection
+            bound = bindService(LogcatService::class.intent, connection, Context.BIND_AUTO_CREATE)
+            if (!bound) {
+                if (conn === connection) conn = null
+                continuation.resumeWithException(IllegalStateException("Unable to bind log service"))
+                return@suspendCancellableCoroutine
+            }
+            continuation.invokeOnCancellation { unbindOnce() }
         }
     }
 
@@ -184,5 +243,6 @@ class LogcatActivity : BaseActivity<LogcatDesign>() {
 
     private fun showInvalid() {
         Toast.makeText(this, R.string.invalid_log_file, Toast.LENGTH_LONG).show()
+        finish()
     }
 }

@@ -11,14 +11,15 @@ import com.github.kr328.clash.util.ApplicationObserver
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 
-class AppSettingsActivity : BaseActivity<AppSettingsDesign>(), Behavior {
+class AppSettingsActivity : SheetActivity<AppSettingsDesign>(com.github.kr328.clash.design.R.string.cmod_app_settings), Behavior {
     override suspend fun main() {
+        val running = clashRunning
         val design = AppSettingsDesign(
             this,
             uiStore,
             ServiceStore(this),
             this,
-            clashRunning,
+            running,
             ::onHideIconChange,
         )
 
@@ -28,6 +29,8 @@ class AppSettingsActivity : BaseActivity<AppSettingsDesign>(), Behavior {
             select<Unit> {
                 events.onReceive {
                     when (it) {
+                        // A stopped activity misses service broadcasts until it becomes visible again.
+                        Event.ActivityStart -> if (running != clashRunning) recreate()
                         Event.ClashStart, Event.ClashStop, Event.ServiceRecreated ->
                             recreate()
                         else -> Unit

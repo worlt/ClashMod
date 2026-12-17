@@ -1,0 +1,12 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Preserve a 48dp hit target around the 36dp selected surface. -->
+    <item android:state_selected="true">
+        <inset android:insetTop="6dp" android:insetBottom="6dp" android:insetLeft="1dp" android:insetRight="1dp">
+            <shape>
+                <corners android:radius="11dp" />
+                <solid android:color="?attr/cmodModeSurface" />
+            </shape>
+        </inset>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>
