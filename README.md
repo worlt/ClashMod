@@ -4,6 +4,13 @@
 
 # ClashMod
 
+[![Android](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/about/versions/lollipop)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Mihomo](https://img.shields.io/badge/Core-Mihomo-2563EB)](https://github.com/MetaCubeX/mihomo)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+
+<br>
+
 在 Android 上管理 Mihomo 配置，把 Clash Verge Rev 备份中的配置带到手机上。
 
 [下载正式版 v1.0.1](https://github.com/worlt/ClashMod/releases/tag/v1.0.1) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
