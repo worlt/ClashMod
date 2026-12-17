@@ -10,6 +10,18 @@
 
 </div>
 
+## 网页原型
+
+[打开网页原型](website/index.html) · [Android 下载](https://github.com/worlt/ClashMod/releases/latest)
+
+**以下页面和图片均为网页原型，不是 Android 实机截图，画面使用虚构演示数据。实际功能与显示以 Android 实机为准。**
+
+| 首页 · 网页原型 | 代理 · 网页原型 |
+| --- | --- |
+| ![ClashMod 网页原型首页，虚构数据](website/assets/screenshots/home.webp) | ![ClashMod 网页原型代理页，虚构数据](website/assets/screenshots/proxy.webp) |
+| 配置 · 网页原型 | 设置 · 深色网页原型 |
+| ![ClashMod 网页原型配置页，虚构数据](website/assets/screenshots/profiles.webp) | ![ClashMod 网页原型深色设置页，虚构数据](website/assets/screenshots/settings-dark.webp) |
+
 ClashMod 是基于 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)（CMFA）独立维护的 Android 客户端，使用 [Mihomo](https://github.com/MetaCubeX/mihomo) 核心。可管理本地配置和远程订阅、切换节点，并通过 Android VPN 服务设置分应用访问控制。使用前请自行准备可信的配置或订阅。项目不提供节点、订阅或代理服务。
 
 ## 安装

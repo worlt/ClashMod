@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ClashMod Android 客户端介绍与可操作网页原型。所有演示使用虚构数据，实际体验以 Android 实机为准。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f4f5fb">
+  <title>ClashMod · Android 客户端与交互演示</title>
+  <link rel="icon" href="assets/cat.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#demo">跳到交互演示</a>
+  <header class="site-header">
+    <a class="brand" href="#"><img src="assets/cat.png" alt="" width="34" height="34">ClashMod</a>
+    <nav class="site-links" aria-label="网站导航"><a href="#demo">体验演示</a><a href="#screenshots">界面预览</a><a href="https://github.com/worlt/ClashMod" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+  </header>
+  <main>
+    <section class="stage" aria-label="ClashMod 交互演示">
+      <div class="intro">
+        <h1>在手机上，<br>管理你的连接。</h1>
+        <p class="lead">ClashMod 是基于 CMFA 与 Mihomo 的 Android 客户端。管理配置与订阅、选择代理节点，也能把 Clash Verge Rev 备份中的配置带到手机。</p>
+        <div class="actions"><a class="action primary" href="https://github.com/worlt/ClashMod/releases" target="_blank" rel="noopener noreferrer">下载 Android 版</a><a class="action" href="https://github.com/worlt/ClashMod/blob/main/docs/backup/README.md" target="_blank" rel="noopener noreferrer">查看迁移指南</a></div>
+        <div class="demo-controls">
+          <h2>直接点按演示界面，或左右滑动切换页面</h2>
+          <div class="scenes" role="group" aria-label="演示场景"><button data-command="sceneSet:2" aria-pressed="true">已连接</button><button data-command="sceneSet:1" aria-pressed="false">未连接</button><button data-command="sceneSet:0" aria-pressed="false">首次使用</button><button data-command="theme">切换深浅色</button></div>
+          <div id="demo-status" role="status" aria-live="polite"></div>
+          <p class="notice"><strong>网页原型，非实机界面。实际功能与显示以 Android 实机为准。</strong><br>下方配图为 prototype 网页原型截图，使用虚构数据。</p>
+        </div>
+      </div>
+      <div class="device-area" id="demo">
+        <div class="device"><iframe id="demo-frame" src="preview.html" title="ClashMod 可操作网页原型，实际体验以实机为准" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+        <div class="device-caption"><span>网页原型 · 虚构数据 · 非实机</span><a href="preview.html" target="_blank" rel="noopener">全屏体验</a></div>
+      </div>
+    </section>
+    <section class="details" aria-label="功能介绍">
+      <div><h2>配置集中管理</h2><p>本地配置、远程订阅、规则与资源入口集中展示。可在演示中试用添加、编辑、切换和删除流程。</p></div>
+      <div><h2>节点与连接状态</h2><p>查看代理组、收藏与最近使用的节点。演示可切换首次使用、未连接和已连接状态。</p></div>
+      <div><h2>备份与外观</h2><p>体验备份恢复预览、深浅色外观、首页卡片设置，以及网络、日志与帮助入口。</p></div>
+    </section>
+    <section class="gallery" id="screenshots" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">界面预览</h2>
+      <p>以下图片由网页原型生成，非手机实机截图。实际功能与显示以 Android 实机为准。</p>
+      <div class="gallery-grid">
+        <figure><img src="assets/screenshots/home.webp" alt="网页原型的首页，展示虚构连接状态和流量" width="390" height="844" loading="lazy"><figcaption>首页 · 网页原型</figcaption></figure>
+        <figure><img src="assets/screenshots/proxy.webp" alt="网页原型的代理页面，展示虚构代理组与节点" width="390" height="844" loading="lazy"><figcaption>代理 · 网页原型</figcaption></figure>
+        <figure><img src="assets/screenshots/profiles.webp" alt="网页原型的配置列表，展示虚构订阅" width="390" height="844" loading="lazy"><figcaption>配置 · 网页原型</figcaption></figure>
+        <figure><img src="assets/screenshots/settings-dark.webp" alt="网页原型的深色设置页面" width="390" height="844" loading="lazy"><figcaption>设置 · 深色网页原型</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>ClashMod 独立维护，基于 CMFA 与 Mihomo。GPL-3.0。</span><span>项目不提供节点、订阅或代理服务。<a href="https://github.com/worlt/ClashMod/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">隐私说明</a></span></footer>
+  <noscript>请启用 JavaScript 体验交互原型。仍可查看本页介绍和原型配图。</noscript>
+  <script src="site.js"></script>
+</body>
+</html>

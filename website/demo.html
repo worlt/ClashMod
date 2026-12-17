@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>ClashMod · 网页原型，实际体验以实机为准</title>
+  <link rel="icon" href="assets/cat.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demo-site.css">
+</head>
+<body>
+  <div id="app">
+    <header></header>
+    <main></main>
+    <nav aria-label="主导航"></nav>
+    <aside id="preview" aria-label="原型预览控制"></aside>
+  </div>
+  <dialog aria-labelledby="sheet-title"></dialog>
+  <div id="toast" role="status"></div>
+  <!-- Local preview only. Website marks in assets/{apple,github,google,youtube}.svg are from
+       clash-verge-rev/clash-verge-rev (0ab23e8), src/assets/image/test, GPL-3.0, see assets/CVR-LICENSE.txt.
+       Marks belong to their respective owners. Cat launcher artwork supplied by the ClashMod maintainer. -->
+  <script src="reference.js"></script>
+  <script src="features.js"></script>
+  <script src="logs.js"></script>
+  <script src="reader.js"></script>
+  <script src="profiles.js"></script>
+  <script src="preferences.js"></script>
+  <script src="app.js"></script>
+  <script src="navigation.js"></script>
+</body>
+</html>

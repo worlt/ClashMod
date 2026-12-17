@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" preserveAspectRatio="none">
+ <defs>
+  <path id="pine" d="M0 0l-3 9 1.5-.4L-5 15l2-.5-4 8 6-1v5h2v-5l6 1-4-8 2 .5-3.5-6.4L3 9Z"/>
+  <g id="grove"><use href="#pine" x="3" y="9"/><use href="#pine" x="13"/><use href="#pine" x="22" y="6"/></g>
+ </defs>
+ <g fill="white" opacity=".78">
+  <circle cx="316" cy="57" r="20"/>
+  <path d="M-5 57q7-12 24-9 22-20 39-2 8-3 18 6l28 5ZM288 65q16-6 34-4 14-11 25-5 12-19 29-12 9 3 14 12l15 2v7Z"/>
+  <path d="M64 77q9-6 18-5 14-13 27 1l22 4Z"/>
+ </g>
+ <path fill="#c8c4f6" d="M0 82l21-11 26 14 18 4 20 10 30-15 20 11 27 7 25 16 45-12 11-9 11 2 27-21 14 6 6-1 32 12 33-24 34 11v128H0Z"/>
+ <path fill="#e5e2ff" d="M257 96l24-18 14 6 6-1 21 9-20-5-7 3-13-6-7 7-3-2ZM0 82l21-11 25 14-25-9-9 6 1-3Z"/>
+ <path fill="#ada9ec" d="M0 116l38-19 17 3 15-6 38 17 18-3 37 18 36 5 27-10 33-4 14-9 24-5 27-12 26 7 26-15 24-4v131H0Z"/>
+ <path fill="#938bdf" d="M0 88l22 9 17 13 24 4 28 11 33 5 55 15 33-2 38-7 27-10 24-4 40-17 18 1 41-23v127H0Z"/>
+ <path fill="#cfceff" d="M95 136h198l-19 8-75 3 53 5-69 13-66-17Z"/>
+ <g fill="#746cc1">
+  <path d="M0 107q33 3 55 17t79 19l34 13 56-2 51-12 57-9 42-21 26-4v102H0Z"/>
+  <use href="#grove" transform="translate(0 92) scale(.94)"/><use href="#grove" transform="translate(22 109) scale(.58)"/><use href="#grove" transform="translate(90 128) scale(.45)"/><use href="#grove" transform="translate(319 121) scale(.5)"/><use href="#grove" transform="translate(371 90) scale(.96)"/>
+ </g>
+ <g fill="#524ba2">
+  <path d="M0 126q23 0 46 9l40-1 20 10 55 13 83 5 53-13 48-6 55-24v91H0Z"/>
+  <use href="#grove" transform="translate(-6 97) scale(1.45)"/><use href="#grove" transform="translate(21 114) scale(.9)"/><use href="#grove" transform="translate(338 117) scale(.91)"/><use href="#grove" transform="translate(363 98) scale(1.3)"/><use href="#pine" transform="translate(397 73) scale(2.3)"/>
+ </g>
+ <g fill="#312e70">
+  <path d="M0 150l18-9 25-2 12-7 34-1 16 7 5 10 25 5 8 9 128 9 59-18 45-6 25-12v75H0Z"/>
+  <path d="M66 133q-4-8 3-16-5-4-4-10l1-8 6 6q4-1 8 0l6-5-1 10q0 5-5 8l4 10 3 5Z"/>
+  <path d="M70 130c-17 9-21-6-13-7" fill="none" stroke="#312e70" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <path d="M88 39q5 0 7 4 1-4 6-6m8 15q3 0 5 3 1-3 5-4m-2-23q4 0 6 3 2-4 5-4" fill="none" stroke="#756eb6" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
