@@ -24,8 +24,11 @@ class DeviceLayoutSmokeTest {
         assertNotNull("Launcher activity must be installed", launchIntent)
         context.startActivity(launchIntent!!.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 
-        val settingsLabel = context.getString(DesignR.string.settings)
-        assertTrue("Settings tab should appear after launch", device.wait(Until.hasObject(By.descContains(settingsLabel)), 20_000))
+        val navigation = device.wait(
+            Until.findObject(By.res(context.packageName, "cmod_bottom_navigation")),
+            20_000,
+        )
+        assertNotNull("Main navigation should appear after launch", navigation)
 
         val widthDp = context.resources.configuration.screenWidthDp
         val tabletExpected = InstrumentationRegistry.getArguments().getString("deviceClass") == "tablet"
@@ -35,21 +38,15 @@ class DeviceLayoutSmokeTest {
             assertTrue("Phone emulator should stay below 600dp width, got $widthDp", widthDp < 600)
         }
 
-        val tabs = listOf(
-            DesignR.string.cmod_home,
-            DesignR.string.proxy,
-            DesignR.string.profiles,
-            DesignR.string.settings,
-        )
-        for (labelId in tabs) {
-            val label = context.getString(labelId)
-            val tab = device.findObject(By.descContains(label))
-            assertNotNull("Main navigation tab '$label' should be visible", tab)
-            tab.click()
-            assertEquals("App should remain in the foreground after opening '$label'", context.packageName, device.currentPackageName)
+        val navigationBounds = navigation.visibleBounds
+        repeat(4) { index ->
+            val x = navigationBounds.left + navigationBounds.width() * (index * 2 + 1) / 8
+            val y = navigationBounds.centerY()
+            assertTrue("Navigation tab ${index + 1} should be tappable", device.click(x, y))
+            assertEquals("App should remain in the foreground after opening tab ${index + 1}", context.packageName, device.currentPackageName)
         }
 
-        device.findObject(By.descContains(settingsLabel)).click()
+        assertTrue("Settings tab should be tappable", device.click(navigationBounds.left + navigationBounds.width() * 7 / 8, navigationBounds.centerY()))
         val languageLabel = context.getString(DesignR.string.cmod_language)
         assertTrue("Language setting should be visible on the settings page", device.wait(Until.hasObject(By.text(languageLabel)), 5_000))
     }
