@@ -24,7 +24,7 @@ class DeviceLayoutSmokeTest {
         context.startActivity(launchIntent!!.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 
         val settingsLabel = context.getString(DesignR.string.settings)
-        assertTrue("Settings tab should appear after launch", device.wait(Until.hasObject(By.desc(settingsLabel)), 20_000))
+        assertTrue("Settings tab should appear after launch", device.wait(Until.hasObject(By.text(settingsLabel)), 20_000))
 
         val widthDp = context.resources.configuration.screenWidthDp
         val tabletExpected = InstrumentationRegistry.getArguments().getString("deviceClass") == "tablet"
@@ -42,13 +42,13 @@ class DeviceLayoutSmokeTest {
         )
         for (labelId in tabs) {
             val label = context.getString(labelId)
-            val tab = device.findObject(By.desc(label))
+            val tab = device.findObject(By.text(label))
             assertNotNull("Main navigation tab '$label' should be visible", tab)
             tab.click()
-            assertTrue("Tab '$label' should remain available after navigation", device.wait(Until.hasObject(By.desc(label)), 5_000))
+            assertTrue("Tab '$label' should remain available after navigation", device.wait(Until.hasObject(By.text(label)), 5_000))
         }
 
-        device.findObject(By.desc(settingsLabel)).click()
+        device.findObject(By.text(settingsLabel)).click()
         val languageLabel = context.getString(DesignR.string.cmod_language)
         assertTrue("Language setting should be visible on the settings page", device.wait(Until.hasObject(By.text(languageLabel)), 5_000))
     }
