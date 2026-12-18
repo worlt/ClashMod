@@ -55,7 +55,8 @@
     if (language) currentPrototypeLanguage = language === 'zh' ? 'zh' : 'en';
     document.documentElement.lang = currentPrototypeLanguage === 'zh' ? 'zh-CN' : 'en';
     document.title = translate(originalTitle, currentPrototypeLanguage === 'en');
-    languageButton.textContent = currentPrototypeLanguage === 'zh' ? 'English' : '中文';
+    const languageLabel = currentPrototypeLanguage === 'zh' ? 'English' : '中文';
+    if (languageButton.textContent !== languageLabel) languageButton.textContent = languageLabel;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const translateText = node => {
       if (!textOrigins.has(node)) textOrigins.set(node, node.nodeValue);
