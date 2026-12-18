@@ -11,7 +11,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[Stable v1.0.2](https://github.com/worlt/ClashMod/releases/tag/v1.0.2) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md)
+[Stable v1.0.3](https://github.com/worlt/ClashMod/releases/tag/v1.0.3) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md)
 
 </div>
 
@@ -63,7 +63,7 @@ Restore writes associated rules, proxies, groups, and merge overrides into the m
 
 - The APK bundles GeoIP, GeoSite, ASN, and MRS rule data. Files are extracted when first needed by the core and shared across configurations. Some configurations read rules during import or validation. See [rule data and coverage](docs/RULES.md).
 - Subscription updates, external rules, and DNS requests connect to services specified by your configuration. QR scanning uses Google ML Kit. System backups may also contain configurations. Read the [privacy policy](PRIVACY_POLICY.md).
-- **CMFA upstream update reminders are off by default** and can be enabled at **Settings → App → CMFA update reminders**. ClashMod does not currently check for or notify about its own app updates. Check this repository's releases for new versions. The app does not download or install updates automatically.
+- **ClashMod update reminders are on by default** and check GitHub at most once a day when Home opens. You can open the release page or turn off reminders. Manage this at **Settings → App → ClashMod update reminders**. The app does not download or install updates automatically. **CMFA upstream reminders remain off by default** and have a separate switch on the same settings page.
 
 ## Build from source
 

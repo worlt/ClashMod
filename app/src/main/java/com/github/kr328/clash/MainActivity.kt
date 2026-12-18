@@ -2,6 +2,7 @@ package com.github.kr328.clash
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +22,7 @@ import com.github.kr328.clash.design.dialog.proxyChoice
 import com.github.kr328.clash.design.store.ProxyBookmarks
 import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.update.CmfaUpdates
+import com.github.kr328.clash.update.AppUpdates
 import com.github.kr328.clash.util.stopClashService
 import com.github.kr328.clash.util.withClash
 import com.github.kr328.clash.util.withProfile
@@ -44,6 +46,7 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
         if (result.resultCode == android.app.Activity.RESULT_OK) navigate(MainTab.Profiles)
     }
     private var updateDialog: AlertDialog? = null
+    private var appUpdatePromptedFor: String? = null
     private var connectionActionPending = false
     private var connectionTimeout: Job? = null
 
@@ -123,8 +126,30 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
         if (!hasFocus || !activityStarted || updateDialog != null) return
 
         launch {
-            val version = CmfaUpdates.check(uiStore) ?: return@launch
+            val (appVersion, cmfaVersion) = coroutineScope {
+                val app = async { AppUpdates.check(uiStore) }
+                val cmfa = async { CmfaUpdates.check(uiStore) }
+                app.await() to cmfa.await()
+            }
             if (!activityStarted || !hasWindowFocus() || isFinishing || updateDialog != null) return@launch
+            if (appVersion != null && appUpdatePromptedFor != appVersion) {
+                appUpdatePromptedFor = appVersion
+                updateDialog = AlertDialog.Builder(host)
+                    .setTitle(DesignR.string.app_update_title)
+                    .setMessage(getString(DesignR.string.app_update_message, BuildConfig.VERSION_NAME, appVersion))
+                    .setPositiveButton(DesignR.string.app_update_view) { _, _ ->
+                        uiStore.appUpdateAcknowledged = appVersion
+                        host.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdates.releaseUrl(appVersion))))
+                    }
+                    .setNeutralButton(DesignR.string.app_update_later, null)
+                    .setNegativeButton(DesignR.string.app_update_disable) { _, _ ->
+                        uiStore.appUpdateReminders = false
+                    }
+                    .setOnDismissListener { updateDialog = null }
+                    .show()
+                return@launch
+            }
+            val version = cmfaVersion ?: return@launch
             updateDialog = AlertDialog.Builder(host)
                 .setTitle(DesignR.string.cmfa_update_title)
                 .setMessage(getString(DesignR.string.cmfa_update_message, CmfaUpdates.BASELINE, version))

@@ -85,4 +85,11 @@
     <string name="external_control_activity">Điều khiển bên ngoài</string>
     <string name="external_control_started">Đã khởi động dịch vụ ClashMod</string>
     <string name="external_control_stopped">Đã dừng dịch vụ ClashMod</string>
+    <string name="app_update_reminders">Nhắc cập nhật ClashMod</string>
+    <string name="app_update_reminders_summary">Khi mở Trang chủ, kiểm tra bản phát hành chính thức của ClashMod trên GitHub tối đa mỗi ngày một lần. Ứng dụng không tự tải xuống hoặc cài đặt.</string>
+    <string name="app_update_title">Đã có phiên bản ClashMod mới</string>
+    <string name="app_update_message">Phiên bản hiện tại v%1$s, phiên bản mới v%2$s. Chọn Xem bản cập nhật để mở trang phát hành GitHub. Ứng dụng không tự tải xuống hoặc cài đặt.</string>
+    <string name="app_update_view">Xem bản cập nhật</string>
+    <string name="app_update_later">Để sau</string>
+    <string name="app_update_disable">Tắt lời nhắc</string>
 </resources>

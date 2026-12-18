@@ -24,9 +24,24 @@ class UiStore(context: Context) {
                 .apply()
         }
 
+    var appUpdateReminders: Boolean
+        get() = preferences.getBoolean("app_update_reminders", true)
+        set(enabled) {
+            preferences.edit()
+                .putBoolean("app_update_reminders", enabled)
+                .remove("app_update_last_check")
+                .remove("app_update_latest")
+                .remove("app_update_acknowledged")
+                .apply()
+        }
+
     var cmfaLastCheck by store.long("cmfa_last_check", 0L)
     var cmfaLatest by store.string("cmfa_latest", "")
     var cmfaAcknowledged by store.string("cmfa_acknowledged", "")
+
+    var appUpdateLastCheck by store.long("app_update_last_check", 0L)
+    var appUpdateLatest by store.string("app_update_latest", "")
+    var appUpdateAcknowledged by store.string("app_update_acknowledged", "")
 
     var enableVpn: Boolean by store.boolean(
         key = "enable_vpn",

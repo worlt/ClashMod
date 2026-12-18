@@ -11,7 +11,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[下载正式版 v1.0.2](https://github.com/worlt/ClashMod/releases/tag/v1.0.2) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
+[下载正式版 v1.0.3](https://github.com/worlt/ClashMod/releases/tag/v1.0.3) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
 
 </div>
 
@@ -65,7 +65,7 @@ ClashMod 使用 [Mihomo](https://github.com/MetaCubeX/mihomo) 核心。可管理
 
 - APK 内置 GeoIP、GeoSite、ASN 和 MRS 规则包。核心首次需要某份文件时才提取，多份配置共用。部分配置在导入或校验时就会读取规则。详见[规则数据与适用范围](docs/RULES.md)。
 - 订阅更新、外部规则和 DNS 请求会访问配置指定的服务。扫码使用 Google ML Kit，系统备份也可能包含配置。请阅读[隐私说明](PRIVACY_POLICY.md)。
-- **CMFA 上游更新提醒默认关闭**，可在 **设置 → 应用 → CMFA 更新提醒** 手动开启。ClashMod 暂无应用内更新检查或提醒设置，请查看本仓库 Releases 获取新版本。应用不会自动下载或安装更新。
+- **ClashMod 自身更新提醒默认开启**，打开首页时每天最多检查一次 GitHub。发现新版本后可打开发布页，或选择不再提醒。可在 **设置 → 应用 → ClashMod 更新提醒** 管理。应用不会自动下载或安装更新。**CMFA 上游更新提醒默认关闭**，可在同一设置页单独开启。
 
 ## 从源码构建
 

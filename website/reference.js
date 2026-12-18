@@ -541,6 +541,7 @@ const cmod = {
   ],
   "groups": {
     "App": {
+      "app_update_reminders": "ClashMod \u66f4\u65b0\u63d0\u9192",
       "auto_restart": "自动重启",
       "cmfa_reminders": "CMFA 更新提醒",
       "hide_app_icon_title": "隐藏应用图标",

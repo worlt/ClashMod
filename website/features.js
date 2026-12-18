@@ -51,6 +51,7 @@ function controlFor(id) {
       c => c.key === key && (key !== 'ipv6' || c.binding.includes('.dns::') === (group === 'dns')));
 }
 const prefs = {
+  app_update_reminders: true,
   cmfa_reminders: false,
   route_system_traffic: true,
   bypass_private_network: true,
@@ -124,7 +125,9 @@ function appPrefs() {
   const names = cmod.groups.App;
   sheet(
       '应用设置',
-      switchRow('auto_restart', names.auto_restart) + switchRow('cmfa_reminders', names.cmfa_reminders) +
+      switchRow('auto_restart', names.auto_restart) +
+          switchRow('app_update_reminders', names.app_update_reminders) +
+          switchRow('cmfa_reminders', names.cmfa_reminders) +
           note(cmod.reminder + ' 预览不会联网。') + line('appearance', 'moon', '外观与首页') +
           switchRow('hide_app_icon_title', names.hide_app_icon_title) +
           (prefs.hide_app_icon_title ? note(esc(cmod.hiddenIcon) + '。仅演示，不影响桌面。') : '') +

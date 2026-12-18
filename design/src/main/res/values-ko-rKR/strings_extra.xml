@@ -65,4 +65,11 @@
     <string name="cmfa_disable">알림 중지</string>
     <string name="cmfa_base">CMFA 기준 v%1$s (%2$s)</string>
     <string name="cmfa_last_seen">마지막으로 확인된 릴리스 v%1$s</string>
+    <string name="app_update_reminders">ClashMod 업데이트 알림</string>
+    <string name="app_update_reminders_summary">홈 화면을 열 때 GitHub에서 ClashMod 정식 릴리스를 하루 최대 한 번 확인합니다. 업데이트를 자동으로 다운로드하거나 설치하지 않습니다.</string>
+    <string name="app_update_title">ClashMod 새 버전 사용 가능</string>
+    <string name="app_update_message">설치된 버전 v%1$s, 새 버전 v%2$s입니다. 업데이트 보기를 선택하면 GitHub 릴리스 페이지가 열립니다. 자동 다운로드 또는 설치는 하지 않습니다.</string>
+    <string name="app_update_view">업데이트 보기</string>
+    <string name="app_update_later">나중에</string>
+    <string name="app_update_disable">알림 끄기</string>
 </resources>

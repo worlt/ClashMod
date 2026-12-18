@@ -65,4 +65,11 @@
     <string name="cmfa_disable">通知を停止</string>
     <string name="cmfa_base">CMFA基準 v%1$s（%2$s）</string>
     <string name="cmfa_last_seen">最後に確認したリリース v%1$s</string>
+    <string name="app_update_reminders">ClashModの更新通知</string>
+    <string name="app_update_reminders_summary">ホーム画面を開いたとき、GitHubでClashModの正式リリースを1日1回まで確認します。自動ダウンロードやインストールは行いません。</string>
+    <string name="app_update_title">ClashModの新しいバージョン</string>
+    <string name="app_update_message">現在のバージョン v%1$s、新しいバージョン v%2$s です。「更新を表示」を選ぶとGitHubのリリースページを開きます。自動でダウンロードやインストールは行いません。</string>
+    <string name="app_update_view">更新を表示</string>
+    <string name="app_update_later">後で</string>
+    <string name="app_update_disable">通知を停止</string>
 </resources>

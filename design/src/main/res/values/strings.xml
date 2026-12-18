@@ -399,6 +399,13 @@
     <string name="cmfa_disable">Stop reminders</string>
     <string name="cmfa_base">CMFA baseline v%1$s (%2$s)</string>
     <string name="cmfa_last_seen">Last known release v%1$s</string>
+    <string name="app_update_reminders">ClashMod update reminders</string>
+    <string name="app_update_reminders_summary">Check GitHub for a ClashMod release at most once a day when opening Home. Alerts do not download or install updates.</string>
+    <string name="app_update_title">ClashMod update available</string>
+    <string name="app_update_message">Installed version: v%1$s\nAvailable version: v%2$s\n\nChoose View update to open the GitHub release page. Nothing is downloaded or installed automatically.</string>
+    <string name="app_update_view">View update</string>
+    <string name="app_update_later">Later</string>
+    <string name="app_update_disable">Turn off reminders</string>
     <string name="auto_update_profiles">Automatic subscription updates</string>
     <string name="auto_update_profiles_summary">When off, subscriptions update only when you tap Update. When on, remote subscriptions use their configured interval. Local files never update automatically.</string>
 </resources>

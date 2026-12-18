@@ -30,6 +30,11 @@ class AppSettingsDesign(
         val screen = preferenceScreen(context) {
 
             switch(
+                value = uiStore::appUpdateReminders,
+                title = R.string.app_update_reminders,
+            )
+
+            switch(
                 value = behavior::autoRestart,
                 title = R.string.auto_restart,
             )
@@ -50,6 +55,7 @@ class AppSettingsDesign(
             }
 
 
+            note(R.string.app_update_reminders_summary)
             note(R.string.cmfa_reminders_summary)
             clickable(R.string.cmod_appearance, R.drawable.cmod_moon) {
                 clicked {

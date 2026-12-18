@@ -65,4 +65,11 @@
     <string name="cmfa_disable">Отключить напоминания</string>
     <string name="cmfa_base">Базовая версия CMFA v%1$s (%2$s)</string>
     <string name="cmfa_last_seen">Последний известный выпуск v%1$s</string>
+    <string name="app_update_reminders">Напоминания об обновлениях ClashMod</string>
+    <string name="app_update_reminders_summary">При открытии главного экрана проверять релизы ClashMod на GitHub не чаще раза в день. Загрузка и установка не выполняются автоматически.</string>
+    <string name="app_update_title">Доступна новая версия ClashMod</string>
+    <string name="app_update_message">Установлена версия v%1$s, доступна версия v%2$s. Кнопка «Открыть обновление» ведёт на страницу релиза GitHub. Автоматическая загрузка и установка не выполняются.</string>
+    <string name="app_update_view">Открыть обновление</string>
+    <string name="app_update_later">Позже</string>
+    <string name="app_update_disable">Отключить напоминания</string>
 </resources>

@@ -28,7 +28,9 @@
   ['请只填写示例数据。', 'Enter fictional sample data only.'], ['示例', 'Example'], ['项', ' items'], ['个连接', ' connections'], ['个节点', ' nodes'],
   ['模拟剪贴板为空', 'Simulated clipboard is empty'], ['已选择', 'Selected '], ['场景', ' scene'], ['已切换演示外观', 'Demo theme changed'],
   ['列表已更改，已模拟重启服务', 'List changed. Service restart simulated.'], ['剪贴板没有匹配到当前已加载的应用，原选择未更改。', 'No clipboard entries matched loaded apps. The selection was unchanged.'],
-  ['选择配置', 'Choose profile'], ['选择节点', 'Choose node'], ['Favorites', 'Favorites'], ['首次使用', 'First use'], ['已连接', 'Connected'], ['未连接', 'Disconnected']
+  ['选择配置', 'Choose profile'], ['选择节点', 'Choose node'], ['Favorites', 'Favorites'], ['首次使用', 'First use'], ['已连接', 'Connected'], ['未连接', 'Disconnected'],
+  ['ClashMod \u66f4\u65b0\u63d0\u9192', 'ClashMod update reminders'],
+  ['CMFA \u66f4\u65b0\u63d0\u9192', 'CMFA update reminders']
 ].forEach(([zh, en]) => prototypeTranslations.set(zh, en));
 
 (() => {

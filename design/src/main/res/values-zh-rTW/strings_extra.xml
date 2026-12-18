@@ -8,4 +8,11 @@
     <string name="tun_stack_gvisor">gVisor 協議棧</string>
     <string name="tun_stack_mixed">混合協議棧</string>
     <string name="tun_stack_mips">MIPS 協議棧</string>
+    <string name="app_update_reminders">ClashMod 更新提醒</string>
+    <string name="app_update_reminders_summary">開啟首頁時每天最多檢查一次 GitHub 上的 ClashMod 正式版。有新版本時會提醒，不會自動下載或安裝。</string>
+    <string name="app_update_title">ClashMod 有新版本</string>
+    <string name="app_update_message">目前版本 v%1$s，新版本 v%2$s。選擇「查看更新」前往 GitHub 發佈頁。應用程式不會自動下載或安裝更新。</string>
+    <string name="app_update_view">查看更新</string>
+    <string name="app_update_later">稍後</string>
+    <string name="app_update_disable">不再提醒</string>
 </resources>
