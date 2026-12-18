@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launch_name_meta">ClashMod</string>
+    <string name="launch_name_alpha">ClashMod</string>
+    <string name="application_name_meta">ClashMod</string>
+    <string name="application_name_alpha">ClashMod</string>
+    <string name="tun_stack_system">系统协议栈</string>
+    <string name="tun_stack_gvisor">gVisor 协议栈</string>
+    <string name="tun_stack_mixed">混合协议栈</string>
+    <string name="tun_stack_mips">MIPS 协议栈</string>
+</resources>

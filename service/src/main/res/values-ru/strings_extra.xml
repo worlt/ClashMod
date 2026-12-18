@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rename_failed">Не удалось переименовать файл или папку</string>
+    <string name="file_name_taken">Файл или папка с таким именем уже существует</string>
+</resources>

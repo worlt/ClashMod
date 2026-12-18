@@ -1,4 +1,5 @@
 'use strict';
+document.body.classList.toggle('tablet-preview', new URLSearchParams(location.search).get('device') === 'tablet');
 const $ = s => document.querySelector(s);
 const main = $('main'), dialog = $('dialog');
 const paths = {

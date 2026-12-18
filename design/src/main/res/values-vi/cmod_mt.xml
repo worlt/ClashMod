@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cmod_home">Trang chủ</string>
+    <string name="cmod_add">Thêm hồ sơ</string>
+    <string name="cmod_connections">Kết nối trực tiếp</string>
+    <string name="cmod_connection_count">Kết nối (%1$d)</string>
+    <string name="cmod_no_connections">Không có kết nối nào đang hoạt động</string>
+    <string name="cmod_connections_subset">Hiển thị %2$d kết nối mới nhất trong số %1$d kết nối</string>
+    <string name="cmod_connections_unavailable">Không có kết nối</string>
+    <string name="cmod_no_domain">Không có tên miền</string>
+    <string name="cmod_unknown_app">Ứng dụng không xác định</string>
+    <string name="cmod_logs">Nhật ký thời gian chạy</string>
+    <string name="cmod_apps">Định tuyến theo từng ứng dụng</string>
+    <string name="cmod_no_apps">Không có ứng dụng nào để chọn.</string>
+    <string name="cmod_no_user_apps">Không có ứng dụng người dùng nào. Bật Ứng dụng hệ thống trong Tùy chọn danh sách để xem các ứng dụng hệ thống.</string>
+    <string name="cmod_search_apps">Tìm kiếm ứng dụng theo tên hoặc gói</string>
+    <string name="cmod_clear_search">Xóa tìm kiếm</string>
+    <string name="cmod_selection_options">Tùy chọn danh sách</string>
+</resources>

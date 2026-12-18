@@ -4,7 +4,9 @@ import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -46,6 +48,10 @@ internal class HomeScene(private val views: DesignMainBinding) {
     }
 
     private fun resize(heightDp: Int, widthDp: Int) {
+        val dashboardParams = views.dashboard.layoutParams as LinearLayout.LayoutParams
+        dashboardParams.width = if (widthDp >= 600) px(minOf(widthDp - 40, 760).toFloat()) else ViewGroup.LayoutParams.MATCH_PARENT
+        dashboardParams.gravity = Gravity.CENTER_HORIZONTAL
+        views.dashboard.layoutParams = dashboardParams
         val narrow = widthDp <= 370
         val shortLandscape = widthDp > heightDp && heightDp <= 500
         val small = heightDp <= 755

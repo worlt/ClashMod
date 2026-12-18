@@ -99,6 +99,17 @@
     <string name="cmod_up">↑ %1$s/s</string>
     <string name="cmod_down">↓ %1$s/s</string>
     <string name="cmod_appearance">外观与首页</string>
+    <string name="cmod_language">语言</string>
+    <string name="cmod_select_language">应用语言</string>
+    <string name="cmod_language_system">跟随系统</string>
+    <string name="cmod_language_english">English</string>
+    <string name="cmod_language_chinese">简体中文</string>
+    <string name="cmod_language_japanese">日本語</string>
+    <string name="cmod_language_korean">한국어</string>
+    <string name="cmod_language_russian">Русский</string>
+    <string name="cmod_language_vietnamese">Tiếng Việt</string>
+    <string name="cmod_language_traditional_hk">繁體中文（香港）</string>
+    <string name="cmod_language_traditional_tw">繁體中文（台灣）</string>
     <string name="cmod_home_traffic">首页显示流量统计</string>
     <string name="cmod_subscriptions">订阅</string>
     <string name="cmod_resources">资源</string>
@@ -317,4 +328,7 @@
     <string name="cmod_provider_busy">更新中…</string>
     <string name="cmod_provider_failure">更新失败，点按重试。</string>
     <string name="cmod_provider_just">刚刚更新</string>
+    <string name="qr">二维码</string>
+    <string name="raw_cn">cn</string>
+    <string name="cmod_profile_missing_proxies">下载的配置没有代理节点或代理提供程序。</string>
 </resources>

@@ -393,10 +393,12 @@
     <string name="cvr_url" translatable="false">https://github.com/clash-verge-rev/clash-verge-rev</string>
     <string name="reinstall_clashmod">Reinstall the complete ClashMod APK for this device from the original source, or use the universal ClashMod APK.</string>
     <string name="cmfa_reminders">CMFA update reminders</string>
-    <string name="cmfa_reminders_summary">Check GitHub for upstream releases once a day on the home screen. Turn this back on to check again.</string>
+    <string name="cmfa_reminders_summary">Check GitHub for an upstream CMFA release at most once a day on the home screen. If a newer version is found, show a reminder only. Nothing is downloaded or installed, and subscriptions are not updated.</string>
     <string name="cmfa_update_title">New CMFA release</string>
     <string name="cmfa_update_message">ClashMod is based on CMFA v%1$s. CMFA has released v%2$s.\n\nSee Help for release notes. OK acknowledges this version. You can turn reminders back on in Settings → App.</string>
     <string name="cmfa_disable">Stop reminders</string>
     <string name="cmfa_base">CMFA baseline v%1$s (%2$s)</string>
     <string name="cmfa_last_seen">Last known release v%1$s</string>
+    <string name="auto_update_profiles">Automatic subscription updates</string>
+    <string name="auto_update_profiles_summary">When off, subscriptions update only when you tap Update. When on, remote subscriptions use their configured interval. Local files never update automatically.</string>
 </resources>

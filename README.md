@@ -13,7 +13,7 @@
 
 在 Android 上管理 Mihomo 配置，把 Clash Verge Rev 备份中的配置带到手机上。
 
-[下载正式版 v1.0.1](https://github.com/worlt/ClashMod/releases/tag/v1.0.1) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
+[English](README.en.md) · [下载正式版 v1.0.1](https://github.com/worlt/ClashMod/releases/tag/v1.0.1) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
 
 </div>
 

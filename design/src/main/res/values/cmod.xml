@@ -102,6 +102,17 @@
     <string name="cmod_up">↑ %1$s/s</string>
     <string name="cmod_down">↓ %1$s/s</string>
     <string name="cmod_appearance">Appearance and home</string>
+    <string name="cmod_language">Language</string>
+    <string name="cmod_select_language">App language</string>
+    <string name="cmod_language_system">System default</string>
+    <string name="cmod_language_english">English</string>
+    <string name="cmod_language_chinese">简体中文</string>
+    <string name="cmod_language_japanese">日本語</string>
+    <string name="cmod_language_korean">한국어</string>
+    <string name="cmod_language_russian">Русский</string>
+    <string name="cmod_language_vietnamese">Tiếng Việt</string>
+    <string name="cmod_language_traditional_hk">繁體中文（香港）</string>
+    <string name="cmod_language_traditional_tw">繁體中文（台灣）</string>
     <string name="cmod_home_traffic">Show traffic on Home</string>
     <string name="cmod_subscriptions">Subscriptions</string>
     <string name="cmod_resources">Resources</string>
@@ -317,4 +328,5 @@
     <string name="cmod_provider_busy">Updating…</string>
     <string name="cmod_provider_failure">Update failed. Tap to retry.</string>
     <string name="cmod_provider_just">Just updated</string>
+    <string name="cmod_profile_missing_proxies">The downloaded profile has no proxy nodes or proxy providers.</string>
 </resources>

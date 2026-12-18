@@ -14,7 +14,7 @@
   <a class="skip" href="#demo">跳到交互演示</a>
   <header class="site-header">
     <a class="brand" href="#"><img src="assets/cat.png" alt="" width="34" height="34">ClashMod</a>
-    <nav class="site-links" aria-label="网站导航"><a href="#demo">体验演示</a><a href="#features">功能介绍</a><a href="#download">下载安装</a><a href="#screenshots">界面预览</a></nav>
+    <nav class="site-links" aria-label="网站导航"><a href="#demo">体验演示</a><a href="#features">功能介绍</a><a href="#download">下载安装</a><a href="#screenshots">界面预览</a><button id="language-toggle" class="language-toggle" type="button">English</button></nav>
   </header>
   <main>
     <section class="stage" aria-label="ClashMod 交互演示">
@@ -30,13 +30,17 @@
         </div>
       </div>
       <div class="device-area" id="demo">
-        <a class="demo-open" href="preview.html" target="_blank" rel="noopener" aria-label="在新窗口打开全屏网页原型">
-          <span class="demo-open-icon" aria-hidden="true">↗</span>
-          <span class="demo-open-copy"><strong>全屏体验</strong><small>打开完整交互演示</small></span>
-          <span class="demo-open-arrow" aria-hidden="true">›</span>
-        </a>
+        <div class="preview-toolbar">
+          <span>网页原型 · 虚构数据 · 非实机</span>
+          <div class="device-mode" role="group" aria-label="预览设备">
+            <button type="button" data-device-mode="phone" aria-pressed="true">手机</button>
+            <button type="button" data-device-mode="tablet" aria-pressed="false">平板</button>
+          </div>
+          <a class="demo-open" href="preview.html" target="_blank" rel="noopener">
+            <span>全屏演示</span><span class="demo-open-icon" aria-hidden="true">↗</span>
+          </a>
+        </div>
         <div class="device"><iframe id="demo-frame" src="preview.html" title="ClashMod 可操作网页原型，实际体验以实机为准" referrerpolicy="no-referrer"></iframe></div>
-        <div class="device-caption"><span>网页原型 · 虚构数据 · 非实机</span></div>
       </div>
     </section>
     <section class="features" id="features" aria-labelledby="features-title">
@@ -48,6 +52,13 @@
         <article class="feature-card"><span class="feature-number">04</span><h3>规则与分应用</h3><p>管理规则资源和 Geo 数据，并选择哪些 Android 应用通过 VPN 连接。</p></article>
         <article class="feature-card"><span class="feature-number">05</span><h3>状态与日志</h3><p>查看连接、流量和网站测试状态，捕捉运行日志并查看、导出历史记录。</p></article>
         <article class="feature-card"><span class="feature-number">06</span><h3>外观与帮助</h3><p>切换深浅色、调整首页卡片，并在应用内查看离线帮助、隐私说明和开源许可。</p></article>
+      </div>
+      <div class="language-support">
+        <div class="language-copy"><h3>应用界面支持 8 种语言</h3><p>默认跟随系统语言，也可在设置中手动切换。系统语言不受支持时，默认显示英语。</p></div>
+        <ul class="language-list">
+          <li>简体中文</li><li>English</li><li>日本語</li><li>한국어</li>
+          <li>Русский</li><li>Tiếng Việt</li><li>繁體中文（香港）</li><li>繁體中文（台灣）</li>
+        </ul>
       </div>
       <p class="service-note">ClashMod 是客户端，不提供代理节点、订阅或网络服务。使用前请准备可信的配置或订阅。</p>
     </section>
@@ -68,6 +79,7 @@
   </main>
   <footer class="site-footer"><span>ClashMod 独立维护，基于 CMFA 与 Mihomo。GPL-3.0。</span><span>项目不提供节点、订阅或代理服务。<a href="https://github.com/worlt/ClashMod/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">隐私说明</a> · <a href="https://github.com/worlt/ClashMod/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">v1.0.1 更新记录</a></span></footer>
   <noscript>请启用 JavaScript 体验交互原型。仍可查看本页介绍和原型配图。</noscript>
+  <script src="i18n.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

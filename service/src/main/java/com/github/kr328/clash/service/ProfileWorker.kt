@@ -16,6 +16,7 @@ import com.github.kr328.clash.common.id.UndefinedIds
 import com.github.kr328.clash.common.util.setUUID
 import com.github.kr328.clash.common.util.uuid
 import com.github.kr328.clash.service.data.ImportedDao
+import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.service.util.sendProfileUpdateCompleted
 import com.github.kr328.clash.service.util.sendProfileUpdateFailed
 import kotlinx.coroutines.*
@@ -58,8 +59,9 @@ class ProfileWorker : BaseService() {
         when (intent?.action) {
             Intents.ACTION_PROFILE_REQUEST_UPDATE -> {
                 intent.uuid?.also {
+                    val automatic = intent.getBooleanExtra(ProfileReceiver.EXTRA_AUTOMATIC_UPDATE, true)
                     val job = launch {
-                        run(it)
+                        run(it, automatic)
                     }
 
                     jobs.add(job)
@@ -67,7 +69,7 @@ class ProfileWorker : BaseService() {
             }
             Intents.ACTION_PROFILE_SCHEDULE_UPDATES -> {
                 val job = launch {
-                    ProfileReceiver.rescheduleAll(service)
+                    ProfileReceiver.refreshAll(service)
 
                     delay(TimeUnit.SECONDS.toMillis(30))
                 }
@@ -79,8 +81,12 @@ class ProfileWorker : BaseService() {
         return START_NOT_STICKY
     }
 
-    private suspend fun run(uuid: UUID) {
+    private suspend fun run(uuid: UUID, automatic: Boolean) {
         val imported = ImportedDao().queryByUUID(uuid) ?: return
+        if (automatic && !ServiceStore(this).autoUpdateProfiles) {
+            ProfileReceiver.scheduleNext(this, imported)
+            return
+        }
 
         try {
             processing(imported.name) {

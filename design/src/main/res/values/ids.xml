@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="close_button" type="id" />
+    <item name="cmod_bottom_navigation" type="id" />
 </resources>

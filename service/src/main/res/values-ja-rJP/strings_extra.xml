@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rename_failed">ファイルまたはフォルダーの名前を変更できません</string>
+    <string name="file_name_taken">同じ名前のファイルまたはフォルダーがすでにあります</string>
+    <string name="clash_notification_content">%1$s の通信量	%2$s</string>
+</resources>

@@ -2,6 +2,7 @@ package com.github.kr328.clash.design
 
 import android.content.Context
 import android.view.View
+import android.view.Gravity
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -125,6 +126,18 @@ class ProxyDesign(
 
         binding.activityBarLayout.applyFrom(context)
         val screen = context.resources.configuration
+        if (screen.screenWidthDp >= 600) {
+            val contentWidth = (minOf(screen.screenWidthDp - 40, 980) * context.resources.displayMetrics.density).toInt()
+            for (view in listOf(binding.filters, binding.pagesView, binding.emptyView)) {
+                val params = view.layoutParams
+                params.width = contentWidth
+                if (params is android.view.ViewGroup.MarginLayoutParams) {
+                    params.marginStart = 0
+                    params.marginEnd = 0
+                }
+                view.layoutParams = params
+            }
+        }
         if (screen.screenHeightDp < 500 && screen.screenWidthDp >= 480) {
             binding.searchRow.orientation = LinearLayout.HORIZONTAL
             for (view in listOf(binding.searchContainer, binding.scope)) {

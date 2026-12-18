@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rename_failed">파일 또는 폴더 이름을 변경할 수 없습니다</string>
+    <string name="file_name_taken">같은 이름의 파일 또는 폴더가 이미 있습니다</string>
+    <string name="clash_notification_content">%1$s 트래픽	%2$s</string>
+</resources>

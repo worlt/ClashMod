@@ -1,13 +1,17 @@
 package com.github.kr328.clash.design
 
 import android.content.Context
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import com.github.kr328.clash.design.dialog.CmodSheet
 import com.github.kr328.clash.design.store.UiStore
 import com.github.kr328.clash.design.databinding.DesignAboutBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import com.github.kr328.clash.design.databinding.DesignSettingsBinding
 import com.github.kr328.clash.design.util.applyFrom
 import com.github.kr328.clash.design.util.bindAppBarElevation
@@ -17,7 +21,7 @@ import com.github.kr328.clash.design.util.root
 class SettingsDesign(context: Context) : Design<SettingsDesign.Request>(context) {
     enum class Request {
         StartApp, StartNetwork, StartOverride, StartMetaFeature, StartBackupRestore,
-        OpenAbout, OpenHelp, OpenLogs, OpenAccessControl, Appearance,
+        OpenAbout, OpenHelp, OpenLogs, OpenAccessControl, Appearance, Language,
     }
 
     private val binding = DesignSettingsBinding
@@ -35,6 +39,8 @@ class SettingsDesign(context: Context) : Design<SettingsDesign.Request>(context)
         }
         binding.backup.tail = context.getText(R.string.cmod_backup_tail)
         binding.appearance.tail = context.getText(themes[store.darkMode.ordinal])
+        val currentLocale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+        binding.language.tail = currentLocale.getDisplayName(currentLocale)
     }
 
     fun appearance(store: UiStore, changed: () -> Unit) = context.appearanceSheet(store, changed)
@@ -75,6 +81,14 @@ class SettingsDesign(context: Context) : Design<SettingsDesign.Request>(context)
 
     init {
         binding.self = this
+        binding.scrollRoot.post {
+            val widthDp = context.resources.configuration.screenWidthDp
+            val content = binding.scrollRoot.getChildAt(0)
+            val params = content.layoutParams
+            params.width = if (widthDp >= 600) (minOf(widthDp - 40, 760) * context.resources.displayMetrics.density).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
+            if (params is FrameLayout.LayoutParams) params.gravity = Gravity.CENTER_HORIZONTAL
+            content.layoutParams = params
+        }
         binding.sites.setOnClickListener { context.showSiteSettings(UiStore(context)) }
         binding.legal.setOnClickListener { showLegalDocuments() }
 

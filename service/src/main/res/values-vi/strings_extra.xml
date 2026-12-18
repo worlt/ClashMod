@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clash_service_status_channel">Trạng thái ClashMod</string>
+    <string name="profile_service_status">Trạng thái dịch vụ hồ sơ</string>
+    <string name="profile_process_status">Trạng thái xử lý hồ sơ</string>
+    <string name="profile_process_result">Kết quả xử lý hồ sơ</string>
+    <string name="update_successfully">Cập nhật thành công</string>
+    <string name="update_failure">Cập nhật thất bại</string>
+    <string name="format_update_complete">Đã cập nhật %s</string>
+    <string name="format_update_failure">%1$s: %2$s</string>
+    <string name="running">Đang chạy</string>
+    <string name="loading">Đang tải</string>
+    <string name="clash_meta_for_android">ClashMod</string>
+    <string name="profiles_and_providers">Hồ sơ và nhà cung cấp</string>
+    <string name="configuration_yaml">Configuration.yaml</string>
+    <string name="provider_files">Tệp nhà cung cấp</string>
+    <string name="profile_updater">Trình cập nhật hồ sơ</string>
+    <string name="profile_updating">Đang cập nhật hồ sơ</string>
+    <string name="file_name_taken">Đã có tệp hoặc thư mục cùng tên</string>
+    <string name="rename_failed">Không thể đổi tên tệp hoặc thư mục</string>
+    <string name="clash_notification_content">L?u l??ng %1$s	%2$s</string>
+</resources>

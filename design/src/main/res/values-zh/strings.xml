@@ -153,8 +153,8 @@
     <string name="default_name_server">默认域名服务器</string>
     <string name="fakeip_filter">FakeIP 过滤器</string>
     <string name="fakeip_filter_mode">FakeIP 过滤器模式</string>
-    <string name="geoip_fallback">GeoIP Fallback</string>
-    <string name="ipcidr_fallback">IPCIDR Fallback</string>
+    <string name="geoip_fallback">GeoIP 回退</string>
+    <string name="ipcidr_fallback">IPCIDR 回退</string>
     <string name="use_built_in">使用内置</string>
     <string name="mapping">Real-IP 至 域名映射</string>
     <string name="fakeip">Fake-IP 至 域名映射</string>
@@ -314,10 +314,12 @@
     <string name="cmfa_releases">CMFA 更新记录</string>
     <string name="reinstall_clashmod">请从原来的来源重新获取完整的 ClashMod 安装包，选择适合本机的版本或通用版（universal）重新安装。</string>
     <string name="cmfa_reminders">CMFA 更新提醒</string>
-    <string name="cmfa_reminders_summary">打开首页时，每天最多向 GitHub 查询一次上游正式版。重新开启后，返回首页即可再次检查。</string>
+    <string name="cmfa_reminders_summary">打开首页时，每天最多检查一次 GitHub 上的 CMFA 上游正式版。有新版本时只提醒，不会自动下载、安装或更新订阅。</string>
     <string name="cmfa_update_title">CMFA 有新版本</string>
     <string name="cmfa_update_message">当前 ClashMod 基于 CMFA v%1$s，原作已发布 v%2$s。可在「帮助」中查看更新记录。\n\n点「确定」后仅在有更新版本时再提醒。选择「不再提醒」后，可在「设置 → 应用」中重新开启。</string>
     <string name="cmfa_disable">不再提醒</string>
     <string name="cmfa_base">CMFA 基准 v%1$s（%2$s）</string>
     <string name="cmfa_last_seen">上次查到的正式版 v%1$s</string>
+    <string name="auto_update_profiles">自动更新订阅</string>
+    <string name="auto_update_profiles_summary">关闭时，仅在你点按“更新”后更新订阅。开启后，远程订阅按各自设置的间隔更新。本地文件不会自动更新。</string>
 </resources>

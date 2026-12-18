@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.getSystemService
 import com.github.kr328.clash.common.Global
 import com.github.kr328.clash.common.compat.pendingIntentFlags
@@ -16,6 +17,7 @@ import com.github.kr328.clash.common.util.setUUID
 import com.github.kr328.clash.service.data.Imported
 import com.github.kr328.clash.service.data.ImportedDao
 import com.github.kr328.clash.service.model.Profile
+import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.service.util.importedDir
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -29,14 +31,14 @@ class ProfileReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> {
                 Global.launch {
                     reset()
-
-                    val service = Intent(Intents.ACTION_PROFILE_SCHEDULE_UPDATES)
-                        .setComponent(ProfileWorker::class.componentName)
-
-                    context.startForegroundServiceCompat(service)
+                    rescheduleAll(context)
                 }
             }
             Intents.ACTION_PROFILE_REQUEST_UPDATE -> {
+                val automatic = intent.getBooleanExtra(EXTRA_AUTOMATIC_UPDATE, true)
+                if (automatic && !ServiceStore(context).autoUpdateProfiles)
+                    return
+
                 val redirect = intent.setComponent(ProfileWorker::class.componentName)
 
                 context.startForegroundServiceCompat(redirect)
@@ -49,6 +51,8 @@ class ProfileReceiver : BroadcastReceiver() {
         private var initialized: Boolean = false
 
         suspend fun rescheduleAll(context: Context) = lock.withLock {
+            cancelLegacyPendingIntent(context)
+
             if (initialized)
                 return
 
@@ -73,13 +77,17 @@ class ProfileReceiver : BroadcastReceiver() {
 
             context.getSystemService<AlarmManager>()?.cancel(intent)
 
-            intent.send(context, 0, null)
+            val manualIntent = pendingIntentOf(context, imported, automatic = false)
+            manualIntent.send(context, 0, null)
         }
 
         fun scheduleNext(context: Context, imported: Imported) {
             val intent = pendingIntentOf(context, imported)
 
             context.getSystemService<AlarmManager>()?.cancel(intent)
+
+            if (!ServiceStore(context).autoUpdateProfiles)
+                return
 
             if (imported.interval < TimeUnit.MINUTES.toMillis(15))
                 return
@@ -104,10 +112,31 @@ class ProfileReceiver : BroadcastReceiver() {
             initialized = false
         }
 
-        private fun pendingIntentOf(context: Context, imported: Imported): PendingIntent {
+        fun requestReschedule(context: Context) {
+            Global.launch {
+                refreshAll(context)
+            }
+        }
+
+        suspend fun refreshAll(context: Context) = lock.withLock {
+            cancelLegacyPendingIntent(context)
+            initialized = true
+            ImportedDao().queryAllUUIDs()
+                .mapNotNull { ImportedDao().queryByUUID(it) }
+                .filter { it.type != Profile.Type.File }
+                .forEach { scheduleNext(context, it) }
+        }
+
+        private fun pendingIntentOf(
+            context: Context,
+            imported: Imported,
+            automatic: Boolean = true,
+        ): PendingIntent {
             val intent = Intent(Intents.ACTION_PROFILE_REQUEST_UPDATE)
                 .setComponent(ProfileReceiver::class.componentName)
                 .setUUID(imported.uuid)
+                .putExtra(EXTRA_AUTOMATIC_UPDATE, automatic)
+                .setData(Uri.parse("clashmod://profile-update/${imported.uuid}?automatic=$automatic"))
 
             return PendingIntent.getBroadcast(
                 context,
@@ -116,5 +145,21 @@ class ProfileReceiver : BroadcastReceiver() {
                 pendingIntentFlags(PendingIntent.FLAG_UPDATE_CURRENT)
             )
         }
+
+        private fun cancelLegacyPendingIntent(context: Context) {
+            val legacyIntent = Intent(Intents.ACTION_PROFILE_REQUEST_UPDATE)
+                .setComponent(ProfileReceiver::class.componentName)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                0,
+                legacyIntent,
+                pendingIntentFlags(PendingIntent.FLAG_NO_CREATE)
+            ) ?: return
+
+            context.getSystemService<AlarmManager>()?.cancel(pendingIntent)
+            pendingIntent.cancel()
+        }
+
+        const val EXTRA_AUTOMATIC_UPDATE = "automatic_update"
     }
 }

@@ -8,6 +8,9 @@ import com.github.kr328.clash.util.ApplicationObserver
 import com.github.kr328.clash.update.CmfaUpdates
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import com.github.kr328.clash.design.dialog.choiceSheet
 
 // Keep the backup format reference in sync with UPSTREAM.md.
 private const val CVR_BACKUP_REFERENCE = "0ab23e89"
@@ -28,6 +31,36 @@ internal class SettingsScreen(host: TabActivity) : TabScreen<SettingsDesign>(hos
                     when (it) {
                         SettingsDesign.Request.Appearance -> design.appearance(uiStore) {
                             host.refreshAppearance()
+                        }
+                        SettingsDesign.Request.Language -> {
+                            val tags = listOf("", "zh", "en", "ja-JP", "ko-KR", "ru", "vi", "zh-HK", "zh-TW")
+                            val labels = listOf(
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_system),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_chinese),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_english),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_japanese),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_korean),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_russian),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_vietnamese),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_traditional_hk),
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_language_traditional_tw),
+                            )
+                            val currentLocale = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag().orEmpty()
+                            val selected = when {
+                                currentLocale.isEmpty() -> 0
+                                currentLocale.startsWith("zh-TW", ignoreCase = true) -> 8
+                                currentLocale.startsWith("zh-HK", ignoreCase = true) -> 7
+                                currentLocale.startsWith("zh", ignoreCase = true) -> 1
+                                currentLocale.startsWith("en", ignoreCase = true) -> 2
+                                currentLocale.startsWith("ja", ignoreCase = true) -> 3
+                                currentLocale.startsWith("ko", ignoreCase = true) -> 4
+                                currentLocale.startsWith("ru", ignoreCase = true) -> 5
+                                currentLocale.startsWith("vi", ignoreCase = true) -> 6
+                                else -> 0
+                            }
+                            host.choiceSheet(
+                                host.getText(com.github.kr328.clash.design.R.string.cmod_select_language), labels, selected
+                            ) { index -> AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[index])) }.show()
                         }
                         SettingsDesign.Request.OpenAbout -> design.showAbout(
                             version = BuildConfig.VERSION_NAME,

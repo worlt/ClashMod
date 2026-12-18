@@ -92,6 +92,7 @@ abstract class TabActivity : BaseActivity<Design<*>>() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         container = root
         val navigation = LinearLayout(this).apply {
+            id = DesignR.id.cmod_bottom_navigation
             setBackgroundColor(resolveThemedColor(MaterialR.attr.colorSurface))
             elevation = resources.displayMetrics.density * 3
         }

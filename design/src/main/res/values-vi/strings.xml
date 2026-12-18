@@ -115,7 +115,7 @@
     <string name="follow_system_android_10">Theo hệ thống (Android 10+)</string>
     <string name="force_enable">Buộc bật</string>
     <string name="format_days_ago">%d ngày trước</string>
-    <string name="format_elements">%d elements</string>
+    <string name="format_elements">%d mục</string>
     <string name="format_fetching_configuration">Tìm nạp cấu hình từ \'%s\'</string>
     <string name="format_fetching_provider">Nhà cung cấp tìm nạp \'%s\'</string>
     <string name="format_hours_ago">%d giờ trước</string>
@@ -248,4 +248,6 @@
     <string name="import_from_qr">Nhập từ Mã QR</string>
     <string name="import_from_qr_no_permission">Quyền truy cập camera bị hạn chế. Vui lòng bật trong Cài đặt.</string>
     <string name="import_from_qr_exception">Đã xảy ra ngoại lệ hệ thống không xử lý được.</string>
+    <string name="auto_update_profiles">Tự động cập nhật gói đăng ký</string>
+    <string name="auto_update_profiles_summary">Khi tắt, chỉ cập nhật khi bạn nhấn Cập nhật. Khi bật, các gói đăng ký từ xa được cập nhật theo khoảng thời gian đã đặt. Tệp cục bộ không tự cập nhật.</string>
 </resources>

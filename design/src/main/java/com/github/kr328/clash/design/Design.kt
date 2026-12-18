@@ -33,7 +33,7 @@ abstract class Design<R>(val context: Context) :
         configure: Snackbar.() -> Unit = {}
     ) {
         withContext(Dispatchers.Main) {
-            Snackbar.make(
+            val snackbar = Snackbar.make(
                 root,
                 message,
                 when (duration) {
@@ -41,7 +41,10 @@ abstract class Design<R>(val context: Context) :
                     ToastDuration.Long -> Snackbar.LENGTH_LONG
                     ToastDuration.Indefinite -> Snackbar.LENGTH_INDEFINITE
                 }
-            ).apply(configure).show()
+            ).apply(configure)
+            root.rootView.findViewById<View>(R.id.cmod_bottom_navigation)
+                ?.let(snackbar::setAnchorView)
+            snackbar.show()
         }
     }
 

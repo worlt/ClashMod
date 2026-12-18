@@ -184,7 +184,13 @@ internal class ProfilesScreen(host: TabActivity) : TabScreen<ProfilesDesign>(hos
                 name = queryByUUID(uuid)?.name
             }
             design?.showToast(
-                getString(R.string.toast_profile_updated_failed, name, reason),
+                getString(
+                    R.string.toast_profile_updated_failed,
+                    name,
+                    if (reason == "profile does not contain `proxies` or `proxy-providers`")
+                        getString(R.string.cmod_profile_missing_proxies)
+                    else reason,
+                ),
                 ToastDuration.Long
             ){
                 setAction(R.string.edit) {

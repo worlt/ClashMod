@@ -49,6 +49,11 @@
                     <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
                         android:id="@+id/appearance" android:onClick="@{() -> self.request(Request.Appearance)}"
                         app:icon="@drawable/cmod_moon" app:text="@string/cmod_appearance" />
+                    <View style="@style/CmodDivider" android:layout_marginHorizontal="16dp" />
+                    <com.github.kr328.clash.design.view.ActionLabel style="@style/CmodAction"
+                        android:id="@+id/language"
+                        android:onClick="@{() -> self.request(Request.Language)}"
+                        app:icon="@drawable/cmod_translate" app:text="@string/cmod_language" />
                 </LinearLayout>
 
                 <TextView style="@style/CmodSettingsHeading" android:text="@string/cmod_network" />

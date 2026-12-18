@@ -9,6 +9,7 @@ import com.github.kr328.clash.design.model.Behavior
 import com.github.kr328.clash.design.preference.*
 import com.github.kr328.clash.design.store.UiStore
 import com.github.kr328.clash.service.store.ServiceStore
+import com.github.kr328.clash.service.ProfileReceiver
 
 class AppSettingsDesign(
     context: Context,
@@ -37,6 +38,16 @@ class AppSettingsDesign(
                 value = uiStore::cmfaReminders,
                 title = R.string.cmfa_reminders,
             )
+
+            switch(
+                value = srvStore::autoUpdateProfiles,
+                title = R.string.auto_update_profiles,
+                summary = R.string.auto_update_profiles_summary,
+            ) {
+                listener = OnChangedListener {
+                    ProfileReceiver.requestReschedule(context)
+                }
+            }
 
 
             note(R.string.cmfa_reminders_summary)

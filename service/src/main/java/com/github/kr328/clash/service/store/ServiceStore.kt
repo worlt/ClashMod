@@ -65,4 +65,9 @@ class ServiceStore(context: Context) {
         key = "dynamic_notification",
         defaultValue = true
     )
+
+    var autoUpdateProfiles by store.boolean(
+        key = "auto_update_profiles",
+        defaultValue = false
+    )
 }
