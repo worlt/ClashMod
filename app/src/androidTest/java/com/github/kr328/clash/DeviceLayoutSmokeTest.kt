@@ -29,6 +29,8 @@ class DeviceLayoutSmokeTest {
             20_000,
         )
         assertNotNull("Main navigation should appear after launch", navigation)
+        device.waitForIdle()
+        Thread.sleep(500)
 
         val widthDp = context.resources.configuration.screenWidthDp
         val tabletExpected = InstrumentationRegistry.getArguments().getString("deviceClass") == "tablet"
@@ -38,7 +40,10 @@ class DeviceLayoutSmokeTest {
             assertTrue("Phone emulator should stay below 600dp width, got $widthDp", widthDp < 600)
         }
 
-        val navigationBounds = navigation.visibleBounds
+        val navigationBounds = device.wait(
+            Until.findObject(By.res(context.packageName, "cmod_bottom_navigation")),
+            5_000,
+        ).visibleBounds
         repeat(4) { index ->
             val x = navigationBounds.left + navigationBounds.width() * (index * 2 + 1) / 8
             val y = navigationBounds.centerY()
