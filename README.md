@@ -9,13 +9,13 @@
 [![Mihomo](https://img.shields.io/badge/Core-Mihomo-2563EB)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-<br>
+[简体中文](README.md) · [English](README.en.md)
 
-在 Android 上管理 Mihomo 配置，把 Clash Verge Rev 备份中的配置带到手机上。
-
-[English](README.en.md) · [下载正式版 v1.0.1](https://github.com/worlt/ClashMod/releases/tag/v1.0.1) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
+[下载正式版 v1.0.2](https://github.com/worlt/ClashMod/releases/tag/v1.0.2) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
 
 </div>
+
+> **ClashMod 是基于 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid) 的独立 Android 客户端。** 正式版已发布，见 [GitHub Releases](https://github.com/worlt/ClashMod/releases/latest)。
 
 ## 网页原型
 
@@ -29,7 +29,7 @@
 | 配置 · 网页原型 | 设置 · 深色网页原型 |
 | ![ClashMod 网页原型配置页，虚构数据](website/assets/screenshots/profiles.webp) | ![ClashMod 网页原型深色设置页，虚构数据](website/assets/screenshots/settings-dark.webp) |
 
-ClashMod 是基于 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid)（CMFA）独立维护的 Android 客户端，使用 [Mihomo](https://github.com/MetaCubeX/mihomo) 核心。可管理本地配置和远程订阅、切换节点，并通过 Android VPN 服务设置分应用访问控制。使用前请自行准备可信的配置或订阅。项目不提供节点、订阅或代理服务。
+ClashMod 使用 [Mihomo](https://github.com/MetaCubeX/mihomo) 核心。可管理本地配置和远程订阅、切换节点，并通过 Android VPN 服务设置分应用访问控制。使用前请自行准备可信的配置或订阅。项目不提供节点、订阅或代理服务。
 
 ## 安装
 
@@ -65,7 +65,7 @@ ClashMod 是基于 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMe
 
 - APK 内置 GeoIP、GeoSite、ASN 和 MRS 规则包。核心首次需要某份文件时才提取，多份配置共用。部分配置在导入或校验时就会读取规则。详见[规则数据与适用范围](docs/RULES.md)。
 - 订阅更新、外部规则和 DNS 请求会访问配置指定的服务。扫码使用 Google ML Kit，系统备份也可能包含配置。请阅读[隐私说明](PRIVACY_POLICY.md)。
-- 首页默认每 24 小时最多向 GitHub 查询一次 **CMFA 上游版本**。可在 **设置 → 应用 → CMFA 更新提醒** 关闭。ClashMod 自身的更新请查看本仓库发布页，应用不会自动安装新版。
+- **CMFA 上游更新提醒默认关闭**，可在 **设置 → 应用 → CMFA 更新提醒** 手动开启。ClashMod 暂无应用内更新检查或提醒设置，请查看本仓库 Releases 获取新版本。应用不会自动下载或安装更新。
 
 ## 从源码构建
 

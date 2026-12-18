@@ -14,7 +14,7 @@ class UiStore(context: Context) {
     private val store = Store(preferences.asStoreProvider())
 
     var cmfaReminders: Boolean
-        get() = preferences.getBoolean("cmfa_reminders", true)
+        get() = preferences.getBoolean("cmfa_reminders", false)
         set(enabled) {
             preferences.edit()
                 .putBoolean("cmfa_reminders", enabled)

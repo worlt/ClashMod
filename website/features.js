@@ -51,7 +51,7 @@ function controlFor(id) {
       c => c.key === key && (key !== 'ipv6' || c.binding.includes('.dns::') === (group === 'dns')));
 }
 const prefs = {
-  cmfa_reminders: true,
+  cmfa_reminders: false,
   route_system_traffic: true,
   bypass_private_network: true,
   dns_hijacking: true,

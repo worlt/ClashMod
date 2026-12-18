@@ -9,11 +9,13 @@
 [![Mihomo](https://img.shields.io/badge/Core-Mihomo-2563EB)](https://github.com/MetaCubeX/mihomo)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
-Manage Mihomo configurations on Android and bring Clash Verge Rev backups to your phone.
+[简体中文](README.md) · [English](README.en.md)
 
-[Stable v1.0.1](https://github.com/worlt/ClashMod/releases/tag/v1.0.1) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md) · [中文](README.md)
+[Stable v1.0.2](https://github.com/worlt/ClashMod/releases/tag/v1.0.2) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md)
 
 </div>
+
+> **ClashMod is an independent Android client based on [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid).** Stable releases are available on [GitHub Releases](https://github.com/worlt/ClashMod/releases/latest).
 
 ## Web prototype
 
@@ -25,7 +27,7 @@ The images below show the English website, not Android screenshots. The phone UI
 | --- | --- | --- |
 | ![ClashMod website introduction in English](website/assets/screenshots/website-intro-en.webp) | ![ClashMod app features in English](website/assets/screenshots/website-features-en.webp) | ![ClashMod download information in English](website/assets/screenshots/website-download-en.webp) |
 
-ClashMod is an independently maintained Android client based on [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid) (CMFA) and powered by [Mihomo](https://github.com/MetaCubeX/mihomo). Manage local configurations and remote subscriptions, switch proxies, and control per-app routing through Android VPN. Bring your own trusted configuration or subscription. This project does not provide nodes, subscriptions, or proxy services.
+ClashMod is powered by [Mihomo](https://github.com/MetaCubeX/mihomo). Manage local configurations and remote subscriptions, switch proxies, and control per-app routing through Android VPN. Bring your own trusted configuration or subscription. This project does not provide nodes, subscriptions, or proxy services.
 
 ## Install
 
@@ -61,7 +63,7 @@ Restore writes associated rules, proxies, groups, and merge overrides into the m
 
 - The APK bundles GeoIP, GeoSite, ASN, and MRS rule data. Files are extracted when first needed by the core and shared across configurations. Some configurations read rules during import or validation. See [rule data and coverage](docs/RULES.md).
 - Subscription updates, external rules, and DNS requests connect to services specified by your configuration. QR scanning uses Google ML Kit. System backups may also contain configurations. Read the [privacy policy](PRIVACY_POLICY.md).
-- The home page checks GitHub for the **CMFA upstream version** at most once every 24 hours by default. Disable this at **Settings → App → CMFA update reminders**. Check this repository's releases for ClashMod updates. The app does not install updates automatically.
+- **CMFA upstream update reminders are off by default** and can be enabled at **Settings → App → CMFA update reminders**. ClashMod does not currently check for or notify about its own app updates. Check this repository's releases for new versions. The app does not download or install updates automatically.
 
 ## Build from source
 

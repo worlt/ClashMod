@@ -2,6 +2,12 @@
 
 更新于 2026-12-18
 
+## 2026-12-18 1.0.2 正式发布准备
+
+README 与 README.en.md 提供醒目的中英文切换，并在首段标明 ClashMod 是基于 Clash Meta for Android 的独立 Android 客户端，项目链接可跳转。网站下载区与页脚已更新为 1.0.2。CMFA 上游更新提醒的默认值改为关闭，网页原型同步关闭；设置中仍可手动开启。ClashMod 自身目前没有应用内更新检查或提醒开关，需查看 GitHub Releases。
+
+JDK 21 下 `:app:testMetaDebugUnitTest`、`:design:testMetaDebugUnitTest` 与带本机受保护签名配置的 `:app:assembleMetaRelease` 通过。五种 APK 架构均生成，签名证书指纹与 1.0.1 正式版一致。尚待提交至 main、推送网站更新并创建 GitHub v1.0.2 Release。
+
 ## 2026-12-18 GitHub 手机与安卓平板模拟器测试
 
 已将 Android 手机／平板 UI 测试配置上传到 `codex/android-phone-tablet-ci` 分支。GitHub Actions 运行 `50291370975` 已通过，Pixel 2 手机和 Pixel Tablet 平板两个任务均成功。测试覆盖 Alpha 应用启动、手机与平板可用宽度分类、底部四个导航入口点击后应用保持前台，以及现有 app/design 单元测试。
