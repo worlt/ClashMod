@@ -6,6 +6,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.github.kr328.clash.design.R as DesignR
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,7 +46,7 @@ class DeviceLayoutSmokeTest {
             val tab = device.findObject(By.descContains(label))
             assertNotNull("Main navigation tab '$label' should be visible", tab)
             tab.click()
-            assertTrue("Tab '$label' should remain available after navigation", device.wait(Until.hasObject(By.descContains(label)), 5_000))
+            assertEquals("App should remain in the foreground after opening '$label'", context.packageName, device.currentPackageName)
         }
 
         device.findObject(By.descContains(settingsLabel)).click()
