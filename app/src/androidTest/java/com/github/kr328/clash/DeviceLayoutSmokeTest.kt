@@ -40,18 +40,17 @@ class DeviceLayoutSmokeTest {
             assertTrue("Phone emulator should stay below 600dp width, got $widthDp", widthDp < 600)
         }
 
-        val navigationBounds = device.wait(
-            Until.findObject(By.res(context.packageName, "cmod_bottom_navigation")),
-            5_000,
-        ).visibleBounds
+        val navigationBounds = navigation!!.visibleBounds
         repeat(4) { index ->
             val x = navigationBounds.left + navigationBounds.width() * (index * 2 + 1) / 8
             val y = navigationBounds.centerY()
             assertTrue("Navigation tab ${index + 1} should be tappable", device.click(x, y))
+            device.waitForIdle()
             assertEquals("App should remain in the foreground after opening tab ${index + 1}", context.packageName, device.currentPackageName)
         }
 
         assertTrue("Settings tab should be tappable", device.click(navigationBounds.left + navigationBounds.width() * 7 / 8, navigationBounds.centerY()))
+        device.waitForIdle()
         val languageLabel = context.getString(DesignR.string.cmod_language)
         assertTrue("Language setting should be visible on the settings page", device.wait(Until.hasObject(By.textContains(languageLabel)), 5_000))
     }
