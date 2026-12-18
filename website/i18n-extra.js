@@ -51,20 +51,23 @@
   }
 
   const originalTitle = document.title;
-  function applyLanguage(language) {
-    currentPrototypeLanguage = language === 'zh' ? 'zh' : 'en';
+  function applyLanguage(language, root = document.body) {
+    if (language) currentPrototypeLanguage = language === 'zh' ? 'zh' : 'en';
     document.documentElement.lang = currentPrototypeLanguage === 'zh' ? 'zh-CN' : 'en';
     document.title = translate(originalTitle, currentPrototypeLanguage === 'en');
     languageButton.textContent = currentPrototypeLanguage === 'zh' ? 'English' : '中文';
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const translateText = node => {
       if (!textOrigins.has(node)) textOrigins.set(node, node.nodeValue);
       const original = textOrigins.get(node);
       const replacement = translate(original, currentPrototypeLanguage === 'en');
       if (node.nodeValue !== replacement) node.nodeValue = replacement;
-    }
-    for (const element of document.body.querySelectorAll('*')) {
+    };
+    if (root.nodeType === Node.TEXT_NODE) translateText(root);
+    let node;
+    while ((node = walker.nextNode())) translateText(node);
+    const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll('*')] : [];
+    for (const element of elements) {
       for (const name of ['aria-label', 'title', 'placeholder', 'alt']) {
         if (!element.hasAttribute(name)) continue;
         let saved = attributeOrigins.get(element);
@@ -87,8 +90,12 @@
   const initial = saved === 'zh' || (!saved && navigator.language.toLowerCase().startsWith('zh')) ? 'zh' : 'en';
   applyLanguage(initial);
   new MutationObserver(records => {
-    if (records.some(record => record.type === 'childList' || record.type === 'characterData')) applyLanguage(currentPrototypeLanguage);
-  }).observe(document.body, {childList: true, subtree: true, characterData: true});
+    // Translate only newly rendered fragments. Rescanning the complete page after each
+    // DOM update caused repeated full-tree work during page changes and chart refreshes.
+    for (const record of records) {
+      for (const added of record.addedNodes) applyLanguage(null, added);
+    }
+  }).observe(document.body, {childList: true, subtree: true});
   window.addEventListener('message', event => {
     if (event.data?.type === 'clashmod-language' && ['en', 'zh'].includes(event.data.language)) {
       applyLanguage(event.data.language);

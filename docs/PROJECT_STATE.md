@@ -2,11 +2,17 @@
 
 更新于 2026-12-18
 
-## 2026-12-18 1.0.2 正式发布准备
+## 2026-12-18 网站演示页性能修正
+
+检查网站首页和演示原型后，确认 `website/i18n-extra.js` 的 MutationObserver 会在任何节点增删或文本变化时重新遍历整页 DOM。原型翻页和首页图表刷新会反复触发整页扫描及翻译，带来持续 CPU 与内存分配开销。现改为只处理新插入的 DOM 子树，并仅观察节点增删，避免翻译文本自身变化触发全页扫描。静态资源体积均较小，检查未发现首页自动启动日志采集或无限增长的页面列表。
+
+`node --check website/i18n-extra.js` 与 `git diff --check` 通过。当前执行环境拦截了本机 Edge 进程启动，因此未取得浏览器堆内存前后数据，不能据此断言存在或已经修复内存泄漏。修正待推送并核对线上部署。
+
+## 2026-12-18 1.0.2 正式版
 
 README 与 README.en.md 提供醒目的中英文切换，并在首段标明 ClashMod 是基于 Clash Meta for Android 的独立 Android 客户端，项目链接可跳转。网站下载区与页脚已更新为 1.0.2。CMFA 上游更新提醒的默认值改为关闭，网页原型同步关闭；设置中仍可手动开启。ClashMod 自身目前没有应用内更新检查或提醒开关，需查看 GitHub Releases。
 
-JDK 21 下 `:app:testMetaDebugUnitTest`、`:design:testMetaDebugUnitTest` 与带本机受保护签名配置的 `:app:assembleMetaRelease` 通过。五种 APK 架构均生成，签名证书指纹与 1.0.1 正式版一致。尚待提交至 main、推送网站更新并创建 GitHub v1.0.2 Release。
+JDK 21 下 `:app:testMetaDebugUnitTest`、`:design:testMetaDebugUnitTest` 与带本机受保护签名配置的 `:app:assembleMetaRelease` 通过。五种 APK 架构均生成，签名证书指纹与 1.0.1 正式版一致。代码已合入并推送 `main`，GitHub `v1.0.2` Release 已发布。
 
 ## 2026-12-18 GitHub 手机与安卓平板模拟器测试
 
