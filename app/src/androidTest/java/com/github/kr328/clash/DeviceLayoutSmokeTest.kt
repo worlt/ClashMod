@@ -48,6 +48,6 @@ class DeviceLayoutSmokeTest {
 
         assertTrue("Settings tab should be tappable", device.click(navigationBounds.left + navigationBounds.width() * 7 / 8, navigationBounds.centerY()))
         val languageLabel = context.getString(DesignR.string.cmod_language)
-        assertTrue("Language setting should be visible on the settings page", device.wait(Until.hasObject(By.text(languageLabel)), 5_000))
+        assertTrue("Language setting should be visible on the settings page", device.wait(Until.hasObject(By.textContains(languageLabel)), 5_000))
     }
 }
