@@ -3,9 +3,8 @@ package com.github.kr328.clash
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
-import com.github.kr328.clash.design.R as DesignR
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -42,10 +41,20 @@ class DeviceLayoutSmokeTest {
 
         assertTrue("Settings tab should be tappable", device.click(device.displayWidth * 7 / 8, navigationY))
         device.waitForIdle()
-        val languageLabel = context.getString(DesignR.string.cmod_language)
-        val languageSetting = UiScrollable(UiSelector().scrollable(true))
-            .setAsVerticalList()
-            .scrollIntoView(UiSelector().textContains(languageLabel))
-        assertTrue("Language setting should be reachable on the settings page", languageSetting)
+        repeat(6) {
+            if (device.hasObject(By.res(context.packageName, "language"))) return@repeat
+            device.swipe(
+                device.displayWidth / 2,
+                device.displayHeight * 4 / 5,
+                device.displayWidth / 2,
+                device.displayHeight / 3,
+                20,
+            )
+            device.waitForIdle()
+        }
+        assertTrue(
+            "Language setting should be reachable on the settings page",
+            device.wait(Until.hasObject(By.res(context.packageName, "language")), 3_000),
+        )
     }
 }
