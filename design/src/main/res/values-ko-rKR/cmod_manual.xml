@@ -167,7 +167,7 @@
     <string name="cmod_qr_empty">QR 코드에서 텍스트를 찾을 수 없습니다.</string>
     <string name="cmod_retry_scan">다시 스캔</string>
     <string name="cmod_open_app_settings">앱 설정 열기</string>
-    <string name="qr">QR ??</string>
+    <string name="qr">QR 코드</string>
     <string name="raw_cn">cn</string>
     <string name="cmod_profile_missing_proxies">다운로드한 프로필에 프록시 노드 또는 프록시 공급자가 없습니다.</string>
 </resources>

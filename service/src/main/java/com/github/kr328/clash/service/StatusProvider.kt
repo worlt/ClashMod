@@ -66,7 +66,10 @@ class StatusProvider : ContentProvider() {
             private set
         @Volatile var serviceRunning: Boolean = false
             set(value) {
-                if (field != value) startedAt = if (value) android.os.SystemClock.elapsedRealtime() else 0L
+                if (field != value) {
+                    currentProfile = null
+                    startedAt = if (value) android.os.SystemClock.elapsedRealtime() else 0L
+                }
                 field = value
 
                 shouldStartClashOnBoot = value
@@ -81,6 +84,6 @@ class StatusProvider : ContentProvider() {
                         delete()
                 }
             }
-        var currentProfile: String? = null
+        @Volatile var currentProfile: String? = null
     }
 }

@@ -2,6 +2,7 @@ package com.github.kr328.clash.service.clash.module
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
@@ -13,6 +14,7 @@ import com.github.kr328.clash.common.constants.Components
 import com.github.kr328.clash.common.constants.Intents
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.core.Clash
+import com.github.kr328.clash.core.model.Traffic
 import com.github.kr328.clash.core.util.trafficDownload
 import com.github.kr328.clash.core.util.trafficUpload
 import com.github.kr328.clash.service.R
@@ -29,7 +31,6 @@ class DynamicNotificationModule(service: Service) : Module<Unit>(service) {
         .setColor(service.getColorCompat(R.color.color_clash))
         .setOnlyAlertOnce(true)
         .setShowWhen(false)
-        .setContentTitle("Not Selected")
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .setContentIntent(
             PendingIntent.getActivity(
@@ -44,35 +45,15 @@ class DynamicNotificationModule(service: Service) : Module<Unit>(service) {
     private val notificationManager = NotificationManagerCompat.from(service)
 
     private fun update() {
-        val now = Clash.queryTrafficNow()
-        val total = Clash.queryTrafficTotal()
-
-        val uploading = now.trafficUpload()
-        val downloading = now.trafficDownload()
-        val uploaded = total.trafficUpload()
-        val downloaded = total.trafficDownload()
-
-        val notification = builder
-            .setContentText(
-                service.getString(
-                    R.string.clash_notification_content,
-                    "$uploading/s", "$downloading/s"
-                )
-            )
-            .setSubText(
-                service.getString(
-                    R.string.clash_notification_content,
-                    uploaded, downloaded
-                )
-            )
-            .build()
-
+        // Keep the loading notification until the current session has a profile.
+        val profile = StatusProvider.currentProfile ?: return
+        val notification = builder.setTraffic(
+            service, profile, Clash.queryTrafficNow(), Clash.queryTrafficTotal()
+        ).build()
         notificationManager.notify(R.id.nf_clash_status, notification)
     }
 
     override suspend fun run() = coroutineScope {
-        var shouldUpdate = service.getSystemService<PowerManager>()?.isInteractive ?: true
-
         val screenToggle = receiveBroadcast(false, Channel.CONFLATED) {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -82,6 +63,8 @@ class DynamicNotificationModule(service: Service) : Module<Unit>(service) {
             addAction(Intents.ACTION_PROFILE_LOADED)
         }
 
+        var shouldUpdate = service.getSystemService<PowerManager>()?.isInteractive ?: true
+        if (!shouldUpdate) update()
         val ticker = ticker(TimeUnit.SECONDS.toMillis(1))
 
         while (true) {
@@ -95,7 +78,7 @@ class DynamicNotificationModule(service: Service) : Module<Unit>(service) {
                     }
                 }
                 profileLoaded.onReceive {
-                    builder.setContentTitle(StatusProvider.currentProfile ?: "Not selected")
+                    update()
                 }
                 if (shouldUpdate) {
                     ticker.onReceive {
@@ -105,4 +88,21 @@ class DynamicNotificationModule(service: Service) : Module<Unit>(service) {
             }
         }
     }
+}
+
+fun NotificationCompat.Builder.setTraffic(
+    context: Context,
+    profile: String,
+    now: Traffic,
+    total: Traffic
+): NotificationCompat.Builder {
+    fun pair(traffic: Traffic, suffix: String) = context.getString(
+        R.string.clash_notification_content,
+        traffic.trafficUpload().replace("Bytes", "B") + suffix,
+        traffic.trafficDownload().replace("Bytes", "B") + suffix
+    )
+
+    return setContentTitle(pair(now, "/s"))
+        .setContentText(context.getString(R.string.clash_notification_total, pair(total, "")))
+        .setSubText(profile)
 }

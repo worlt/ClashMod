@@ -39,16 +39,15 @@ class StaticNotificationModule(service: Service) : Module<Unit>(service) {
         }
 
         while (true) {
+            StatusProvider.currentProfile?.let { profileName ->
+                val notification = builder
+                    .setContentTitle(profileName)
+                    .setContentText(service.getText(R.string.running))
+                    .build()
+
+                service.startForegroundCompat(R.id.nf_clash_status, notification)
+            }
             loaded.receive()
-
-            val profileName = StatusProvider.currentProfile ?: "Not selected"
-
-            val notification = builder
-                .setContentTitle(profileName)
-                .setContentText(service.getText(R.string.running))
-                .build()
-
-            service.startForegroundCompat(R.id.nf_clash_status, notification)
         }
     }
 

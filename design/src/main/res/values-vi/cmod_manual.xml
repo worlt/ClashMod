@@ -316,7 +316,7 @@
     <string name="cmod_qr_empty">Không tìm thấy văn bản trong mã QR.</string>
     <string name="cmod_retry_scan">Quét lại</string>
     <string name="cmod_open_app_settings">Mở cài đặt ứng dụng</string>
-    <string name="qr">M? QR</string>
+    <string name="qr">Mã QR</string>
     <string name="raw_cn">cn</string>
     <string name="cmod_profile_missing_proxies">Cấu hình đã tải không có nút proxy hoặc nhà cung cấp proxy.</string>
 </resources>
