@@ -72,4 +72,7 @@
     <string name="app_update_view">更新を表示</string>
     <string name="app_update_later">後で</string>
     <string name="app_update_disable">通知を停止</string>
+    <string name="app_update_check">&#x66F4;&#x65B0;&#x3092;&#x78BA;&#x8A8D;</string>
+    <string name="app_update_current">&#x6700;&#x65B0;&#x30D0;&#x30FC;&#x30B8;&#x30E7;&#x30F3;&#x3092;&#x4F7F;&#x7528;&#x3057;&#x3066;&#x3044;&#x307E;&#x3059;&#x3002;</string>
+    <string name="app_update_check_failed">&#x66F4;&#x65B0;&#x3092;&#x78BA;&#x8A8D;&#x3067;&#x304D;&#x307E;&#x305B;&#x3093;&#x3002;&#x5F8C;&#x3067;&#x3082;&#x3046;&#x4E00;&#x5EA6;&#x304A;&#x8A66;&#x3057;&#x304F;&#x3060;&#x3055;&#x3044;&#x3002;</string>
 </resources>

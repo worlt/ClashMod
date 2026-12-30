@@ -92,4 +92,7 @@
     <string name="app_update_view">Xem bản cập nhật</string>
     <string name="app_update_later">Để sau</string>
     <string name="app_update_disable">Tắt lời nhắc</string>
+    <string name="app_update_check">Check for updates</string>
+    <string name="app_update_current">You are using the latest version.</string>
+    <string name="app_update_check_failed">Unable to check for updates. Try again later.</string>
 </resources>

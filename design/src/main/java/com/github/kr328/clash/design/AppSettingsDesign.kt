@@ -20,7 +20,8 @@ class AppSettingsDesign(
     onHideIconChange: (hide: Boolean) -> Unit,
 ) : Design<AppSettingsDesign.Request>(context) {
     enum class Request {
-        ReCreateAllActivities
+        ReCreateAllActivities,
+        CheckAppUpdate,
     }
 
     private val body = context.sheetList()
@@ -33,6 +34,10 @@ class AppSettingsDesign(
                 value = uiStore::appUpdateReminders,
                 title = R.string.app_update_reminders,
             )
+
+            clickable(R.string.app_update_check, R.drawable.ic_outline_update) {
+                clicked { requests.trySend(Request.CheckAppUpdate) }
+            }
 
             switch(
                 value = behavior::autoRestart,

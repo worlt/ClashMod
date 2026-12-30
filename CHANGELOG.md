@@ -1,3 +1,8 @@
+## 1.0.5 - 2026-12-30
+
+- Fixed a startup ordering issue that could skip the first application update check.
+- Added a manual "Check for updates" action under Settings > App.
+- Manual checks now report an available release, an up-to-date result, or a network failure.
 # ClashMod 变更记录
 
 ## 1.0.4 · 2026-12-30

@@ -72,4 +72,7 @@
     <string name="app_update_view">업데이트 보기</string>
     <string name="app_update_later">나중에</string>
     <string name="app_update_disable">알림 끄기</string>
+    <string name="app_update_check">&#xC5C5;&#xB370;&#xC774;&#xD2B8; &#xD655;&#xC778;</string>
+    <string name="app_update_current">&#xCD5C;&#xC2E0; &#xBC84;&#xC804;&#xC744; &#xC0AC;&#xC6A9; &#xC911;&#xC785;&#xB2C8;&#xB2E4;.</string>
+    <string name="app_update_check_failed">&#xC5C5;&#xB370;&#xC774;&#xD2B8;&#xB97C; &#xD655;&#xC778;&#xD560; &#xC218; &#xC5C6;&#xC2B5;&#xB2C8;&#xB2E4;. &#xB098;&#xC911;&#xC5D0; &#xB2E4;&#xC2DC; &#xC2DC;&#xB3C4;&#xD558;&#xC138;&#xC694;.</string>
 </resources>

@@ -11,7 +11,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[Stable v1.0.4](https://github.com/worlt/ClashMod/releases/tag/v1.0.4) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md)
+[Stable v1.0.5](https://github.com/worlt/ClashMod/releases/tag/v1.0.5) · [Migration guide](docs/backup/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY_POLICY.md)
 
 </div>
 

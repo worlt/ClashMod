@@ -408,4 +408,7 @@
     <string name="app_update_disable">Turn off reminders</string>
     <string name="auto_update_profiles">Automatic subscription updates</string>
     <string name="auto_update_profiles_summary">When off, subscriptions update only when you tap Update. When on, remote subscriptions use their configured interval. Local files never update automatically.</string>
+    <string name="app_update_check">Check for updates</string>
+    <string name="app_update_current">You are using the latest version.</string>
+    <string name="app_update_check_failed">Unable to check for updates. Try again later.</string>
 </resources>

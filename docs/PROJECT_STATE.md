@@ -1,5 +1,12 @@
 ﻿# 项目状态
 
+## 2026-12-30 1.0.5 update check fix
+
+Version 1.0.3 only started the automatic update check from the Home window-focus callback. If the Home page finished attaching after that callback, the check never ran. A once-per-day cache could also postpone a check after a release was published. The check now runs after the Home page is attached, and Settings > App has a manual Check for updates action with explicit available, up-to-date, and failure results.
+
+Version 1.0.3 cannot repair its own update code remotely, so one manual installation of the fixed release was required. The signed 1.0.5 arm64-v8a APK was installed on the connected Xiaomi 22041216C device, the app launched without a crash, and Settings → App showed the enabled ClashMod update reminder plus the manual Check for updates action. The update unit tests and the 1.0.5 release build passed. Network-failure behavior was not exercised on the phone.
+
+
 更新于 2026-12-30
 
 ## 2026-12-30 1.0.4 通知栏网速

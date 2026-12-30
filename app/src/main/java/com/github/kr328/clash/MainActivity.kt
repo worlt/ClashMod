@@ -47,6 +47,7 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
     }
     private var updateDialog: AlertDialog? = null
     private var appUpdatePromptedFor: String? = null
+    private var updateCheckJob: Job? = null
     private var connectionActionPending = false
     private var connectionTimeout: Job? = null
 
@@ -125,7 +126,13 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus || !activityStarted || updateDialog != null) return
 
-        launch {
+        requestUpdateCheck()
+    }
+
+    private fun requestUpdateCheck() {
+        if (!activityStarted || !hasWindowFocus() || updateDialog != null || updateCheckJob?.isActive == true) return
+
+        updateCheckJob = launch {
             val (appVersion, cmfaVersion) = coroutineScope {
                 val app = async { AppUpdates.check(uiStore) }
                 val cmfa = async { CmfaUpdates.check(uiStore) }
@@ -168,6 +175,7 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
 
     override fun onDestroy() {
         connectionTimeout?.cancel()
+        updateCheckJob?.cancel()
         updateDialog?.dismiss()
         super.onDestroy()
     }
@@ -176,6 +184,9 @@ internal class HomeScreen(host: TabActivity) : TabScreen<MainDesign>(host, MainT
         val design = MainDesign(host) { clashRunning && uiStore.enableVpn }
 
         setContentDesign(design)
+        // The page can finish attaching after the Activity's first focus event.
+        // Check again here so startup does not depend on callback ordering.
+        if (hasWindowFocus()) requestUpdateCheck()
 
         val ticker = ticker(TimeUnit.SECONDS.toMillis(1))
 

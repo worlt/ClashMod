@@ -11,7 +11,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[下载正式版 v1.0.4](https://github.com/worlt/ClashMod/releases/tag/v1.0.4) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
+[下载正式版 v1.0.5](https://github.com/worlt/ClashMod/releases/tag/v1.0.5) · [迁移指南](docs/backup/README.md) · [更新记录](CHANGELOG.md) · [隐私说明](PRIVACY_POLICY.md)
 
 </div>
 

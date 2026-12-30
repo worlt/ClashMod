@@ -16,6 +16,12 @@ internal object AppUpdates {
     private val versionPattern = Regex("""[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}""")
     private val checkLock = Mutex()
 
+    internal sealed interface CheckResult {
+        data class Available(val version: String) : CheckResult
+        data object UpToDate : CheckResult
+        data object Failed : CheckResult
+    }
+
     fun releaseUrl(version: String): String = "$RELEASES/tag/v$version"
 
     fun releaseVersion(location: String?): String? {
@@ -47,12 +53,29 @@ internal object AppUpdates {
         if (!store.appUpdateReminders || !versionPattern.matches(current)) return null
         val now = System.currentTimeMillis()
         if (checkDue(now, store.appUpdateLastCheck)) {
-            store.appUpdateLastCheck = now
-            val version = withContext(Dispatchers.IO) { fetchLatest() } ?: return null
-            if (!store.appUpdateReminders || store.appUpdateLastCheck != now) return null
-            store.appUpdateLatest = version
+            val result = checkLatestLocked(store, current, now)
+            if (result !is CheckResult.Available) return null
         }
         store.appUpdateLatest.takeIf { shouldRemind(it, current, store.appUpdateAcknowledged) }
+    }
+
+    suspend fun checkNow(store: UiStore, current: String = BuildConfig.VERSION_NAME): CheckResult =
+        checkLock.withLock {
+            if (!versionPattern.matches(current)) return@withLock CheckResult.Failed
+            checkLatestLocked(store, current, System.currentTimeMillis())
+        }
+
+    private suspend fun checkLatestLocked(store: UiStore, current: String, now: Long): CheckResult {
+        store.appUpdateLastCheck = now
+        val version = withContext(Dispatchers.IO) { fetchLatest() }
+            ?: return CheckResult.Failed
+        if (store.appUpdateLastCheck != now) return CheckResult.Failed
+        store.appUpdateLatest = version
+        return if (shouldRemind(version, current, store.appUpdateAcknowledged)) {
+            CheckResult.Available(version)
+        } else {
+            CheckResult.UpToDate
+        }
     }
 
     private fun fetchLatest(): String? {
